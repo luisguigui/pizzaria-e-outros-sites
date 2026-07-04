@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cosmetic Beauty — Beleza que Transforma</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --rose:    #e8587a;
+      --rose-lt: #fdf0f4;
+      --rose-dk: #9b2b46;
+      --blush:   #f5c4d3;
+      --cream:   #faf7f4;
+      --ink:     #1a1118;
+      --muted:   #6b5e66;
+      --border:  rgba(232,88,122,0.15);
+      --white:   #ffffff;
+      --radius:  14px;
+      --nav-h:   72px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── TOAST ─────────────────────────────── */
+    #toast-container {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: .75rem;
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--ink);
+      color: #fff;
+      padding: .85rem 1.4rem;
+      border-radius: 10px;
+      font-size: .875rem;
+      font-weight: 400;
+      max-width: 320px;
+      pointer-events: all;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity .28s ease, transform .28s ease;
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.success::before { content: '✓'; color: #7dd3a8; font-weight: 600; }
+    .toast.info::before    { content: '✦'; color: var(--blush); font-weight: 600; }
+    .toast.error::before   { content: '!'; color: #f87171; font-weight: 700; }
+
+    /* ── NAVBAR ────────────────────────────── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--nav-h);
+      background: rgba(250,247,244,.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+    }
+    .nav-inner {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      text-decoration: none;
+    }
+    .logo-mark {
+      width: 34px; height: 34px;
+      background: var(--rose);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+    }
+    .logo-mark svg { width: 18px; height: 18px; fill: #fff; }
+    .logo-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.35rem;
+      font-weight: 600;
+      letter-spacing: .02em;
+      color: var(--ink);
+    }
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+    }
+    .nav-links a {
+      font-size: .875rem;
+      font-weight: 400;
+      color: var(--muted);
+      text-decoration: none;
+      letter-spacing: .02em;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--rose); }
+
+    .nav-actions { display: flex; align-items: center; gap: 1rem; }
+    .nav-icon-btn {
+      position: relative;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: .4rem;
+      color: var(--muted);
+      transition: color .2s;
+    }
+    .nav-icon-btn:hover { color: var(--rose); }
+    .nav-icon-btn svg { display: block; width: 22px; height: 22px; }
+    .badge-count {
+      position: absolute;
+      top: 0; right: 0;
+      background: var(--rose);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 500;
+      width: 17px; height: 17px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+    }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: .4rem;
+    }
+    .hamburger span {
+      display: block;
+      width: 22px; height: 1.5px;
+      background: var(--ink);
+      border-radius: 2px;
+      transition: transform .25s, opacity .25s;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      inset: var(--nav-h) 0 0 0;
+      background: var(--cream);
+      z-index: 99;
+      padding: 2rem;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      font-size: 1.4rem;
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 400;
+      color: var(--ink);
+      text-decoration: none;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.2rem;
+    }
+
+    /* ── HERO ──────────────────────────────── */
+    .hero {
+      min-height: calc(100vh - var(--nav-h));
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 5rem 2rem 4rem;
+      gap: 4rem;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      font-size: .75rem;
+      font-weight: 500;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--rose);
+      margin-bottom: 1.5rem;
+    }
+    .hero-eyebrow::before {
+      content: '';
+      display: block;
+      width: 28px; height: 1px;
+      background: var(--rose);
+    }
+    .hero h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3rem, 5.5vw, 5rem);
+      font-weight: 300;
+      line-height: 1.1;
+      letter-spacing: -.01em;
+      color: var(--ink);
+      margin-bottom: 1.5rem;
+    }
+    .hero h1 em {
+      font-style: italic;
+      color: var(--rose);
+    }
+    .hero p {
+      font-size: 1.05rem;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 440px;
+      margin-bottom: 2.5rem;
+    }
+    .btn-row { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      background: var(--rose);
+      color: #fff;
+      border: none;
+      padding: .9rem 2rem;
+      border-radius: 50px;
+      font-size: .9rem;
+      font-weight: 500;
+      letter-spacing: .03em;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background .2s, transform .15s;
+    }
+    .btn-primary:hover { background: var(--rose-dk); transform: translateY(-2px); }
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid rgba(26,17,24,.2);
+      padding: .9rem 2rem;
+      border-radius: 50px;
+      font-size: .9rem;
+      font-weight: 400;
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color .2s, color .2s, transform .15s;
+    }
+    .btn-ghost:hover { border-color: var(--rose); color: var(--rose); transform: translateY(-2px); }
+
+    .hero-visual {
+      position: relative;
+      height: 540px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 1rem;
+    }
+    .hero-card {
+      border-radius: var(--radius);
+      overflow: hidden;
+      position: relative;
+    }
+    .hero-card-1 { grid-column: 1; grid-row: 1 / 3; background: linear-gradient(160deg, #f7c5d5 0%, #eda9be 100%); }
+    .hero-card-2 { background: linear-gradient(160deg, #f5e6ea 0%, #e8c9d4 100%); }
+    .hero-card-3 { background: linear-gradient(160deg, #1a1118 0%, #3d2035 100%); display: flex; align-items: flex-end; padding: 1.2rem; }
+    .hero-card-3 span {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+      color: #e8c9d4;
+      font-style: italic;
+    }
+    .hero-float-badge {
+      position: absolute;
+      bottom: 1.2rem;
+      left: 1.2rem;
+      background: #fff;
+      border-radius: 10px;
+      padding: .7rem 1rem;
+      font-size: .78rem;
+      font-weight: 500;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      box-shadow: 0 4px 20px rgba(0,0,0,.08);
+    }
+    .hero-float-badge strong { color: var(--rose); font-weight: 600; }
+    .hero-card-icon {
+      width: 80px; height: 80px;
+      background: rgba(255,255,255,.3);
+      border-radius: 50%;
+      margin: 3rem auto 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hero-card-icon svg { width: 40px; height: 40px; fill: rgba(255,255,255,.8); }
+
+    /* ── STATS BAR ─────────────────────────── */
+    .stats-bar {
+      background: var(--ink);
+      color: #fff;
+    }
+    .stats-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2.5rem 2rem;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+    }
+    .stat-item { text-align: center; }
+    .stat-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.8rem;
+      font-weight: 300;
+      letter-spacing: -.02em;
+      color: var(--blush);
+      display: block;
+    }
+    .stat-label { font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.5); margin-top: .25rem; }
+
+    /* ── SECTION SHARED ────────────────────── */
+    .section { max-width: 1200px; margin: 0 auto; padding: 6rem 2rem; }
+    .section-tag {
+      font-size: .72rem;
+      font-weight: 500;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--rose);
+      margin-bottom: .8rem;
+      display: block;
+    }
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 3.5vw, 2.8rem);
+      font-weight: 300;
+      line-height: 1.2;
+      color: var(--ink);
+      margin-bottom: 1rem;
+    }
+    .section-sub {
+      font-size: 1rem;
+      color: var(--muted);
+      max-width: 520px;
+      line-height: 1.7;
+      margin-bottom: 3.5rem;
+    }
+
+    /* ── CATEGORIES ────────────────────────── */
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.25rem;
+    }
+    .cat-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .25s, transform .25s, box-shadow .25s;
+      position: relative;
+      overflow: hidden;
+    }
+    .cat-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--rose-lt), transparent);
+      opacity: 0;
+      transition: opacity .25s;
+    }
+    .cat-card:hover { border-color: var(--rose); transform: translateY(-4px); box-shadow: 0 12px 32px rgba(232,88,122,.12); }
+    .cat-card:hover::before { opacity: 1; }
+    .cat-icon {
+      width: 56px; height: 56px;
+      background: var(--rose-lt);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 1rem;
+      position: relative;
+    }
+    .cat-icon svg { width: 26px; height: 26px; fill: var(--rose); }
+    .cat-name { font-weight: 500; font-size: .95rem; color: var(--ink); margin-bottom: .3rem; }
+    .cat-desc { font-size: .8rem; color: var(--muted); }
+
+    /* ── PRODUCTS ──────────────────────────── */
+    #produtos { background: #fff; }
+    .products-wrap { max-width: 1200px; margin: 0 auto; padding: 6rem 2rem; }
+    .products-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 3rem; flex-wrap: wrap; gap: 1rem; }
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+    .product-card {
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform .25s, box-shadow .25s;
+      cursor: pointer;
+    }
+    .product-card:hover { transform: translateY(-6px); box-shadow: 0 20px 48px rgba(232,88,122,.14); }
+    .product-img {
+      height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .product-img svg { width: 80px; height: 80px; opacity: .5; }
+    .product-badge {
+      position: absolute;
+      top: 1rem; right: 1rem;
+      background: var(--rose);
+      color: #fff;
+      font-size: .72rem;
+      font-weight: 500;
+      letter-spacing: .06em;
+      padding: .3rem .75rem;
+      border-radius: 20px;
+    }
+    .product-body { padding: 1.4rem; flex: 1; display: flex; flex-direction: column; }
+    .product-name { font-weight: 500; font-size: 1rem; color: var(--ink); margin-bottom: .4rem; }
+    .product-desc { font-size: .82rem; color: var(--muted); line-height: 1.5; margin-bottom: .8rem; flex: 1; }
+    .product-stars { display: flex; align-items: center; gap: .4rem; margin-bottom: 1rem; }
+    .stars-svg { display: flex; gap: 2px; }
+    .stars-svg svg { width: 13px; height: 13px; fill: #f59e0b; }
+    .review-count { font-size: .75rem; color: var(--muted); }
+    .product-footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
+    .price-wrap { display: flex; align-items: baseline; gap: .5rem; }
+    .price-main { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 600; color: var(--ink); }
+    .price-old { font-size: .82rem; color: var(--muted); text-decoration: line-through; }
+    .add-btn {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: var(--rose);
+      border: none;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background .2s, transform .15s;
+      flex-shrink: 0;
+    }
+    .add-btn:hover { background: var(--rose-dk); transform: scale(1.08); }
+    .add-btn svg { width: 18px; height: 18px; fill: #fff; }
+
+    /* ── SOBRE ─────────────────────────────── */
+    .sobre-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: center;
+    }
+    .sobre-visual {
+      position: relative;
+      height: 480px;
+    }
+    .sobre-block-main {
+      position: absolute;
+      inset: 0;
+      right: 3rem;
+      background: linear-gradient(150deg, #e8b4c5 0%, #d48fa9 100%);
+      border-radius: 20px;
+    }
+    .sobre-block-accent {
+      position: absolute;
+      bottom: -2rem;
+      right: 0;
+      width: 55%;
+      height: 55%;
+      background: var(--ink);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 1.6rem;
+    }
+    .sobre-block-accent p {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--blush);
+      line-height: 1.4;
+    }
+    .sobre-block-accent span { font-size: .72rem; color: rgba(255,255,255,.4); letter-spacing: .1em; text-transform: uppercase; margin-top: .5rem; display: block; }
+    .sobre-list { list-style: none; margin: 1.8rem 0 2.5rem; display: flex; flex-direction: column; gap: .9rem; }
+    .sobre-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: .8rem;
+      font-size: .95rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .sobre-list li::before {
+      content: '';
+      display: block;
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--rose);
+      margin-top: .5rem;
+      flex-shrink: 0;
+    }
+
+    /* ── DEPOIMENTOS ───────────────────────── */
+    .dep-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+    .dep-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+    }
+    .dep-stars { display: flex; gap: 3px; margin-bottom: 1rem; }
+    .dep-stars svg { width: 14px; height: 14px; fill: #f59e0b; }
+    .dep-text { font-size: .92rem; line-height: 1.7; color: var(--muted); margin-bottom: 1.5rem; font-style: italic; }
+    .dep-author { display: flex; align-items: center; gap: .75rem; }
+    .dep-avatar {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--blush), var(--rose));
+      display: grid;
+      place-items: center;
+      font-size: .78rem;
+      font-weight: 600;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .dep-name { font-size: .9rem; font-weight: 500; color: var(--ink); }
+    .dep-city { font-size: .78rem; color: var(--muted); }
+
+    /* ── NEWSLETTER ────────────────────────── */
+    .newsletter-wrap {
+      background: var(--ink);
+      padding: 5rem 2rem;
+    }
+    .newsletter-inner {
+      max-width: 600px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .newsletter-inner .section-tag { color: var(--blush); }
+    .newsletter-inner .section-title { color: #fff; margin-bottom: .75rem; }
+    .newsletter-inner p { color: rgba(255,255,255,.55); margin-bottom: 2rem; line-height: 1.6; }
+    .nl-form { display: flex; gap: .75rem; }
+    .nl-form input {
+      flex: 1;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.15);
+      border-radius: 50px;
+      padding: .85rem 1.4rem;
+      font-size: .9rem;
+      color: #fff;
+      outline: none;
+      transition: border-color .2s;
+      font-family: inherit;
+    }
+    .nl-form input::placeholder { color: rgba(255,255,255,.35); }
+    .nl-form input:focus { border-color: var(--rose); }
+
+    /* ── CONTATO ───────────────────────────── */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 5rem;
+      align-items: start;
+    }
+    .contact-info-list { list-style: none; margin-top: 2rem; display: flex; flex-direction: column; gap: 1.5rem; }
+    .contact-item { display: flex; align-items: flex-start; gap: 1rem; }
+    .contact-icon {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      background: var(--rose-lt);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .contact-icon svg { width: 20px; height: 20px; fill: var(--rose); }
+    .contact-label { font-size: .75rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: .25rem; }
+    .contact-val { font-size: .95rem; color: var(--ink); }
+
+    .contact-form { background: #fff; border-radius: 20px; padding: 2.5rem; border: 1px solid var(--border); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+    .form-group { display: flex; flex-direction: column; gap: .45rem; }
+    .form-group label { font-size: .78rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    .form-group input,
+    .form-group textarea {
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: .85rem 1.1rem;
+      font-size: .9rem;
+      color: var(--ink);
+      outline: none;
+      font-family: inherit;
+      transition: border-color .2s;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus { border-color: var(--rose); background: #fff; }
+    .form-group textarea { resize: vertical; min-height: 120px; }
+    .form-submit { width: 100%; margin-top: .5rem; }
+
+    /* ── FOOTER ────────────────────────────── */
+    footer {
+      background: var(--ink);
+      color: rgba(255,255,255,.6);
+      padding: 4rem 2rem 2rem;
+    }
+    .footer-inner { max-width: 1200px; margin: 0 auto; }
+    .footer-top {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      gap: 3rem;
+      padding-bottom: 3rem;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .footer-brand .logo-text { color: #fff; font-size: 1.2rem; }
+    .footer-brand p { font-size: .85rem; margin-top: .75rem; line-height: 1.6; }
+    .footer-col h4 { font-size: .72rem; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.9); margin-bottom: 1.2rem; }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: .7rem; }
+    .footer-col a { font-size: .85rem; color: rgba(255,255,255,.5); text-decoration: none; transition: color .2s; cursor: pointer; }
+    .footer-col a:hover { color: var(--blush); }
+    .social-row { display: flex; gap: .75rem; margin-top: 1.2rem; }
+    .social-btn {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.1);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .social-btn:hover { background: var(--rose); }
+    .social-btn svg { width: 16px; height: 16px; fill: rgba(255,255,255,.7); }
+    .footer-bottom {
+      padding-top: 1.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: .8rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .footer-bottom a { color: rgba(255,255,255,.4); text-decoration: none; transition: color .2s; }
+    .footer-bottom a:hover { color: var(--blush); }
+
+    /* ── SCROLL REVEAL ─────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity .6s ease, transform .6s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── FOCUS ─────────────────────────────── */
+    :focus-visible { outline: 2px solid var(--rose); outline-offset: 3px; }
+
+    /* ── DRAWER ────────────────────────────── */
+    .drawer-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.45);
+      z-index: 200; opacity: 0; pointer-events: none;
+      transition: opacity .28s ease;
+    }
+    .drawer-overlay.open { opacity: 1; pointer-events: all; }
+
+    .drawer {
+      position: fixed; top: 0; right: 0; bottom: 0;
+      width: 420px; max-width: 100vw;
+      background: var(--cream);
+      z-index: 201;
+      display: flex; flex-direction: column;
+      transform: translateX(100%);
+      transition: transform .32s cubic-bezier(.4,0,.2,1);
+      box-shadow: -8px 0 48px rgba(0,0,0,.12);
+    }
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.5rem 1.75rem;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .drawer-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.4rem; font-weight: 600; color: var(--ink);
+    }
+    .drawer-close {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: none; border: 1px solid var(--border);
+      cursor: pointer; display: grid; place-items: center;
+      color: var(--muted); transition: background .2s, color .2s;
+    }
+    .drawer-close:hover { background: var(--rose-lt); color: var(--rose); }
+    .drawer-close svg { width: 18px; height: 18px; fill: currentColor; }
+
+    .drawer-body { flex: 1; overflow-y: auto; padding: 1.25rem 1.75rem; }
+
+    .drawer-empty {
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; height: 100%; gap: 1rem;
+      color: var(--muted); text-align: center;
+    }
+    .drawer-empty svg { width: 56px; height: 56px; fill: var(--blush); opacity: .7; }
+    .drawer-empty p { font-size: .9rem; line-height: 1.6; max-width: 220px; }
+
+    .drawer-item {
+      display: flex; gap: 1rem; align-items: flex-start;
+      padding: 1rem 0; border-bottom: 1px solid var(--border);
+    }
+    .drawer-item:last-child { border-bottom: none; }
+    .drawer-item-img {
+      width: 72px; height: 72px; border-radius: 10px;
+      flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    }
+    .drawer-item-img svg { width: 32px; height: 32px; fill: rgba(200,120,150,.5); }
+    .drawer-item-info { flex: 1; }
+    .drawer-item-name { font-size: .9rem; font-weight: 500; color: var(--ink); margin-bottom: .2rem; }
+    .drawer-item-price { font-size: .85rem; color: var(--rose); font-weight: 500; }
+
+    .drawer-item-actions { display: flex; align-items: center; gap: .5rem; margin-top: .5rem; }
+    .qty-btn {
+      width: 26px; height: 26px; border-radius: 50%;
+      border: 1px solid var(--border); background: #fff;
+      cursor: pointer; display: grid; place-items: center;
+      font-size: .9rem; color: var(--ink); transition: border-color .2s;
+    }
+    .qty-btn:hover { border-color: var(--rose); color: var(--rose); }
+    .qty-val { font-size: .85rem; font-weight: 500; min-width: 18px; text-align: center; }
+
+    .remove-btn {
+      margin-left: auto; background: none; border: none;
+      cursor: pointer; color: var(--muted); padding: .25rem;
+      transition: color .2s;
+    }
+    .remove-btn:hover { color: #e24b4a; }
+    .remove-btn svg { width: 16px; height: 16px; fill: currentColor; display: block; }
+
+    .fav-heart-btn {
+      background: none; border: none; cursor: pointer;
+      color: var(--muted); padding: .25rem; transition: color .2s;
+    }
+    .fav-heart-btn svg { width: 16px; height: 16px; fill: currentColor; display: block; }
+    .fav-heart-btn:hover { color: var(--rose); }
+
+    .drawer-footer {
+      padding: 1.25rem 1.75rem;
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+      background: #fff;
+    }
+    .drawer-total {
+      display: flex; justify-content: space-between; align-items: baseline;
+      margin-bottom: 1rem;
+    }
+    .drawer-total span { font-size: .85rem; color: var(--muted); }
+    .drawer-total strong {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem; font-weight: 600; color: var(--ink);
+    }
+
+    /* ── RESPONSIVE ────────────────────────── */
+    @media (max-width: 1024px) {
+      .hero { grid-template-columns: 1fr; min-height: auto; padding: 4rem 2rem; }
+      .hero-visual { height: 300px; }
+      .cat-grid { grid-template-columns: repeat(2, 1fr); }
+      .product-grid { grid-template-columns: repeat(2, 1fr); }
+      .sobre-grid { grid-template-columns: 1fr; }
+      .sobre-visual { height: 300px; margin-bottom: 3rem; }
+      .dep-grid { grid-template-columns: repeat(2, 1fr); }
+      .contact-grid { grid-template-columns: 1fr; }
+      .footer-top { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      .hero h1 { font-size: 2.8rem; }
+      .product-grid { grid-template-columns: 1fr; }
+      .stats-inner { grid-template-columns: 1fr; gap: 1.5rem; }
+      .dep-grid { grid-template-columns: 1fr; }
+      .nl-form { flex-direction: column; }
+      .form-row { grid-template-columns: 1fr; }
+      .footer-top { grid-template-columns: 1fr; }
+      .footer-bottom { flex-direction: column; text-align: center; }
+      .hero-visual { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container" role="status" aria-live="polite"></div>
+
+<!-- OVERLAY -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+
+<!-- CARRINHO DRAWER -->
+<aside class="drawer" id="cartDrawer" aria-label="Carrinho de compras">
+  <div class="drawer-header">
+    <span class="drawer-title">Carrinho</span>
+    <button class="drawer-close" onclick="closeDrawer()" aria-label="Fechar carrinho">
+      <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body" id="cartBody"></div>
+  <div class="drawer-footer" id="cartFooter" style="display:none">
+    <div class="drawer-total">
+      <span>Total</span>
+      <strong id="cartTotal">R$ 0,00</strong>
+    </div>
+    <button class="btn-primary" style="width:100%;justify-content:center" onclick="showToast('Redirecionando para o checkout…','info')">
+      Finalizar compra
+    </button>
+  </div>
+</aside>
+
+<!-- FAVORITOS DRAWER -->
+<aside class="drawer" id="favDrawer" aria-label="Lista de favoritos">
+  <div class="drawer-header">
+    <span class="drawer-title">Favoritos</span>
+    <button class="drawer-close" onclick="closeDrawer()" aria-label="Fechar favoritos">
+      <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body" id="favBody"></div>
+</aside>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#home" onclick="closeMenu()">Início</a>
+  <a href="#produtos" onclick="closeMenu()">Produtos</a>
+  <a href="#sobre" onclick="closeMenu()">Sobre</a>
+  <a href="#contato" onclick="closeMenu()">Contato</a>
+</div>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="nav-inner">
+    <a href="#home" class="logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+      </div>
+      <span class="logo-text">Cosmetic Beauty</span>
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="#home">Início</a></li>
+      <li><a href="#produtos">Produtos</a></li>
+      <li><a href="#sobre">Sobre</a></li>
+      <li><a href="#contato">Contato</a></li>
+    </ul>
+
+    <div class="nav-actions">
+      <button class="nav-icon-btn" id="favBtn" aria-label="Favoritos" onclick="openDrawer('fav')">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        <span class="badge-count" id="favCount" aria-hidden="true" style="display:none">0</span>
+      </button>
+      <button class="nav-icon-btn" id="cartBtn" aria-label="Carrinho" onclick="openDrawer('cart')">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
+        <span class="badge-count" id="cartCount" aria-hidden="true" style="display:none">0</span>
+      </button>
+      <button class="hamburger" id="hamburger" aria-label="Menu" onclick="toggleMenu()">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="home">
+  <div class="hero">
+    <div class="hero-content reveal">
+      <span class="hero-eyebrow">Nova coleção 2025</span>
+      <h1>Beleza que <em>transforma</em>, cuidado que fica.</h1>
+      <p>Produtos premium formulados com ingredientes naturais e biotecnologia avançada — para quem não abre mão de qualidade e consciência.</p>
+      <div class="btn-row">
+        <a href="#produtos" class="btn-primary">
+          Ver coleção
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M5 13h11.17l-4.88 4.88c-.39.39-.39 1.03 0 1.42.39.39 1.02.39 1.41 0l6.59-6.59c.39-.39.39-1.02 0-1.41l-6.58-6.6c-.39-.39-1.02-.39-1.41 0-.39.39-.39 1.02 0 1.41L16.17 11H5c-.55 0-1 .45-1 1s.45 1 1 1z"/></svg>
+        </a>
+        <a href="#sobre" class="btn-ghost">Conheça a marca</a>
+      </div>
+    </div>
+    <div class="hero-visual reveal">
+      <div class="hero-card hero-card-1">
+        <div class="hero-card-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/></svg>
+        </div>
+        <div class="hero-float-badge">
+          ⭐ <strong>4.9</strong> — Avaliação média
+        </div>
+      </div>
+      <div class="hero-card hero-card-2">
+        <div style="padding:1.5rem;">
+          <p style="font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:#9b6b7e;font-weight:500;">Mais vendido</p>
+          <p style="font-family:'Cormorant Garamond',serif;font-size:1.2rem;color:#3d1524;margin-top:.4rem;">Sérum Facial Premium</p>
+        </div>
+      </div>
+      <div class="hero-card hero-card-3">
+        <span>"Ingredientes que respeitam sua pele e o planeta."</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stats-inner">
+    <div class="stat-item reveal">
+      <span class="stat-num">50K+</span>
+      <span class="stat-label">Clientes satisfeitas</span>
+    </div>
+    <div class="stat-item reveal">
+      <span class="stat-num">200+</span>
+      <span class="stat-label">Produtos na linha</span>
+    </div>
+    <div class="stat-item reveal">
+      <span class="stat-num">10 anos</span>
+      <span class="stat-label">De experiência</span>
+    </div>
+  </div>
+</div>
+
+<!-- CATEGORIAS -->
+<section>
+  <div class="section">
+    <span class="section-tag">O que você encontra</span>
+    <h2 class="section-title">Explore por categoria</h2>
+    <p class="section-sub">De cuidados diários a produtos de ocasião — tudo o que sua rotina de beleza precisa.</p>
+    <div class="cat-grid">
+      <button class="cat-card reveal" onclick="showToast('Explorando Skincare…', 'info')">
+        <div class="cat-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20A10 10 0 0012 2zm0 18a8 8 0 110-16 8 8 0 010 16zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"/></svg>
+        </div>
+        <p class="cat-name">Skincare</p>
+        <p class="cat-desc">Cuidados com a pele</p>
+      </button>
+      <button class="cat-card reveal" onclick="showToast('Explorando Maquiagem…', 'info')">
+        <div class="cat-icon">
+          <svg viewBox="0 0 24 24"><path d="M17.5 12c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zm0 8c-1.65 0-3-1.35-3-3s1.35-3 3-3 3 1.35 3 3-1.35 3-3 3zM3 6h18V4H3c-1.1 0-2 .9-2 2v13h2V6zm0 15h14v-2H3v2z"/></svg>
+        </div>
+        <p class="cat-name">Maquiagem</p>
+        <p class="cat-desc">Cor e acabamento</p>
+      </button>
+      <button class="cat-card reveal" onclick="showToast('Explorando Cuidados…', 'info')">
+        <div class="cat-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4C12.92 3.04 12.46 3 12 3z"/></svg>
+        </div>
+        <p class="cat-name">Cuidados</p>
+        <p class="cat-desc">Corpo e mãos</p>
+      </button>
+      <button class="cat-card reveal" onclick="showToast('Explorando Fragrâncias…', 'info')">
+        <div class="cat-icon">
+          <svg viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.516 6.516 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5z"/></svg>
+        </div>
+        <p class="cat-name">Fragrância</p>
+        <p class="cat-desc">Perfumes e aromas</p>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUTOS -->
+<section id="produtos">
+  <div class="products-wrap">
+    <div class="products-header">
+      <div>
+        <span class="section-tag">Seleção especial</span>
+        <h2 class="section-title" style="margin-bottom:0">Produtos em destaque</h2>
+      </div>
+      <button class="btn-ghost" style="white-space:nowrap" onclick="showToast('Carregando catálogo completo…', 'info')">Ver todos →</button>
+    </div>
+    <div class="product-grid" id="productGrid"></div>
+  </div>
+</section>
+
+<!-- SOBRE -->
+<section id="sobre">
+  <div class="section">
+    <div class="sobre-grid">
+      <div class="sobre-visual reveal">
+        <div class="sobre-block-main"></div>
+        <div class="sobre-block-accent">
+          <p>"Desenvolvemos fórmulas que respeitam a pele e o planeta."</p>
+          <span>Desde 2014</span>
+        </div>
+      </div>
+      <div class="reveal">
+        <span class="section-tag">Nossa história</span>
+        <h2 class="section-title">Feito com propósito, entregue com cuidado</h2>
+        <p style="color:var(--muted);line-height:1.7;margin-bottom:.5rem;">
+          Nascemos da crença de que beleza e consciência andam juntas. Cada produto é desenvolvido com ingredientes certificados, sem crueldade animal e com embalagens sustentáveis.
+        </p>
+        <ul class="sobre-list">
+          <li>Ingredientes naturais certificados e rastreáveis</li>
+          <li>Fórmulas dermatologicamente testadas</li>
+          <li>Cruelty free e veganas — sem exceções</li>
+          <li>Embalagens 100% recicláveis ou refill</li>
+        </ul>
+        <a href="#contato" class="btn-primary" style="display:inline-flex">Entre em contato</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DEPOIMENTOS -->
+<section style="background:#fff;">
+  <div class="section">
+    <span class="section-tag">Quem usa, recomenda</span>
+    <h2 class="section-title">O que nossas clientes dizem</h2>
+    <p class="section-sub">Feedbacks reais de quem já transformou a própria rotina com a Cosmetic Beauty.</p>
+    <div class="dep-grid">
+      <div class="dep-card reveal">
+        <div class="dep-stars">
+          <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+        </div>
+        <p class="dep-text">"Minha pele nunca esteve tão equilibrada. Após 3 semanas com o sérum, os amigos já perguntavam o que eu estava usando."</p>
+        <div class="dep-author">
+          <div class="dep-avatar">MC</div>
+          <div><p class="dep-name">Maria Clara</p><p class="dep-city">São Paulo, SP</p></div>
+        </div>
+      </div>
+      <div class="dep-card reveal">
+        <div class="dep-stars">
+          <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+        </div>
+        <p class="dep-text">"Atendimento impecável e entrega muito rápida. Os produtos chegaram lindamente embalados — dá gosto de comprar aqui."</p>
+        <div class="dep-author">
+          <div class="dep-avatar">AS</div>
+          <div><p class="dep-name">Ana Silva</p><p class="dep-city">Rio de Janeiro, RJ</p></div>
+        </div>
+      </div>
+      <div class="dep-card reveal">
+        <div class="dep-stars">
+          <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+        </div>
+        <p class="dep-text">"Vale cada centavo. O creme noturno mudou completamente o aspecto da minha pele — mais firme e visivelmente mais jovem."</p>
+        <div class="dep-author">
+          <div class="dep-avatar">JC</div>
+          <div><p class="dep-name">Juliana Costa</p><p class="dep-city">Belo Horizonte, MG</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<div class="newsletter-wrap">
+  <div class="newsletter-inner reveal">
+    <span class="section-tag">Newsletter</span>
+    <h2 class="section-title">Ofertas exclusivas para assinantes</h2>
+    <p>Receba lançamentos, promoções e dicas de beleza antes de todo mundo — e ganhe 10% de desconto na primeira compra.</p>
+    <div class="nl-form">
+      <input type="email" id="nlEmail" placeholder="seu@email.com.br" aria-label="Seu email para newsletter" />
+      <button class="btn-primary" onclick="handleNewsletter()" type="button">Quero receber</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONTATO -->
+<section id="contato">
+  <div class="section">
+    <span class="section-tag">Fale conosco</span>
+    <h2 class="section-title">Entre em contato</h2>
+    <div class="contact-grid">
+      <div class="reveal">
+        <p style="color:var(--muted);line-height:1.7;max-width:380px">Estamos aqui para tirar dúvidas, receber sugestões e garantir a melhor experiência para você.</p>
+        <ul class="contact-info-list">
+          <li class="contact-item">
+            <div class="contact-icon">
+              <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+            </div>
+            <div>
+              <p class="contact-label">Telefone</p>
+              <p class="contact-val">(11) 98765-4321</p>
+            </div>
+          </li>
+          <li class="contact-item">
+            <div class="contact-icon">
+              <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+            </div>
+            <div>
+              <p class="contact-label">Email</p>
+              <p class="contact-val">contato@cosmeticbeauty.com.br</p>
+            </div>
+          </li>
+          <li class="contact-item">
+            <div class="contact-icon">
+              <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+            </div>
+            <div>
+              <p class="contact-label">Endereço</p>
+              <p class="contact-val">Avenida Paulista, 1000 — São Paulo, SP</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+      <div class="contact-form reveal">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="c-name">Nome</label>
+            <input type="text" id="c-name" placeholder="Seu nome completo" />
+          </div>
+          <div class="form-group">
+            <label for="c-email">Email</label>
+            <input type="email" id="c-email" placeholder="seu@email.com.br" />
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:1rem">
+          <label for="c-msg">Mensagem</label>
+          <textarea id="c-msg" placeholder="Como podemos ajudar?"></textarea>
+        </div>
+        <button class="btn-primary form-submit" onclick="handleContact()" type="button">Enviar mensagem</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="logo">
+          <div class="logo-mark"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
+          <span class="logo-text">Cosmetic Beauty</span>
+        </div>
+        <p>Sua beleza é nossa paixão. Produtos premium com ingredientes naturais para quem valoriza qualidade e bem-estar.</p>
+        <div class="social-row">
+          <button class="social-btn" aria-label="Instagram" onclick="showToast('Abrindo Instagram…', 'info')">
+            <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0 2.122a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0 6.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5zm5.25-6.75a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/></svg>
+          </button>
+          <button class="social-btn" aria-label="Facebook" onclick="showToast('Abrindo Facebook…', 'info')">
+            <svg viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+          </button>
+          <button class="social-btn" aria-label="Pinterest" onclick="showToast('Abrindo Pinterest…', 'info')">
+            <svg viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12c0 5.084 3.163 9.426 7.627 11.174-.105-.949-.2-2.405.042-3.441.223-.937 1.58-6.694 1.58-6.694s-.4-.8-.4-1.982c0-1.858 1.08-3.253 2.423-3.253 1.146 0 1.699.859 1.699 1.888 0 1.15-.732 2.869-1.104 4.461-.313 1.323.627 2.401 1.861 2.401 2.233 0 3.946-2.353 3.946-5.75 0-3.008-2.163-5.115-5.247-5.115-3.585 0-5.687 2.686-5.687 5.468 0 1.084.384 2.241.86 2.868.094.145.103.28.077.43-.085.355-.274 1.148-.314 1.307-.047.196-.153.238-.353.144-1.97-.974-3.206-4.045-3.206-6.518 0-3.937 2.865-7.556 8.252-7.556 4.337 0 7.704 3.091 7.704 7.216 0 4.306-2.718 7.769-6.492 7.769-1.268 0-2.461-.658-2.868-1.435l-.779 2.974c-.289 1.122-1.067 2.524-1.589 3.38C10.025 23.868 11.012 24 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0z"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Produtos</h4>
+        <ul>
+          <li><a onclick="showToast('Navegando para Skincare…', 'info')">Skincare</a></li>
+          <li><a onclick="showToast('Navegando para Maquiagem…', 'info')">Maquiagem</a></li>
+          <li><a onclick="showToast('Navegando para Cuidados…', 'info')">Cuidados</a></li>
+          <li><a onclick="showToast('Navegando para Fragrâncias…', 'info')">Fragrâncias</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Empresa</h4>
+        <ul>
+          <li><a href="#sobre">Quem somos</a></li>
+          <li><a onclick="showToast('Em breve: Política de privacidade', 'info')">Privacidade</a></li>
+          <li><a onclick="showToast('Em breve: Termos de uso', 'info')">Termos de uso</a></li>
+          <li><a onclick="showToast('Em breve: FAQ', 'info')">FAQ</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Atendimento</h4>
+        <ul>
+          <li><a href="#contato">Fale conosco</a></li>
+          <li><a onclick="showToast('Em breve: Trocas e devoluções', 'info')">Trocas</a></li>
+          <li><a onclick="showToast('Em breve: Rastrear pedido', 'info')">Rastrear pedido</a></li>
+          <li><a onclick="showToast('WhatsApp em breve!', 'info')">WhatsApp</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 Cosmetic Beauty. Todos os direitos reservados.</p>
+      <p>Feito com <span style="color:#e8587a">♥</span> para você</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  /* ── PRODUCTS DATA ─── */
+  const products = [
+    { id:1, name: "Sérum Facial Premium", desc: "Vitamina C pura — anti-manchas e luminosidade visível", price: 89.90, old: 112.50, rating: 128, badge: "−20%", bg: "linear-gradient(135deg,#fde8ef,#f5c4d3)" },
+    { id:2, name: "Máscara Facial Ouro", desc: "Ouro 24k para firmeza e rejuvenescimento intenso", price: 145.00, old: null, rating: 95, badge: "Novo", bg: "linear-gradient(135deg,#f5e6f7,#e8c9f0)" },
+    { id:3, name: "Batom Matte Luxo", desc: "Longa duração, 12h de cor intensa sem ressecamento", price: 59.90, old: 70.50, rating: 156, badge: "−15%", bg: "linear-gradient(135deg,#fdeaea,#f5c4c4)" },
+    { id:4, name: "Sombra Holográfica", desc: "Efeito espelho multidimensional para olhares únicos", price: 49.90, old: null, rating: 203, badge: null, bg: "linear-gradient(135deg,#e8edf9,#c9d4f5)" },
+    { id:5, name: "Protetor Solar FPS 50", desc: "Proteção UV + hidratação 24h. Pele leve e protegida", price: 79.90, old: null, rating: 312, badge: "Top", bg: "linear-gradient(135deg,#fef6e4,#fde8b4)" },
+    { id:6, name: "Creme Noturno", desc: "Retinol encapsulado + peptídeos: regeneração profunda", price: 129.90, old: 173.20, rating: 267, badge: "−25%", bg: "linear-gradient(135deg,#fdeaf0,#f5c4d3)" }
+  ];
+
+  /* ── STATE ─── */
+  let cart = [];   // { id, name, price, bg, qty }
+  let favs = [];   // { id, name, price, bg }
+
+  /* ── HELPERS ─── */
+  function starSVG() {
+    return `<svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>`;
+  }
+  function productImgSVG(bg) {
+    return `<div class="drawer-item-img" style="background:${bg}"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/></svg></div>`;
+  }
+  function fmtPrice(v) { return 'R$ ' + v.toFixed(2).replace('.', ','); }
+
+  /* ── BADGE COUNTS ─── */
+  function updateBadges() {
+    const cc = cart.reduce((s, i) => s + i.qty, 0);
+    const fc = favs.length;
+    const cb = document.getElementById('cartCount');
+    const fb = document.getElementById('favCount');
+    cb.textContent = cc; cb.style.display = cc ? '' : 'none';
+    fb.textContent = fc; fb.style.display = fc ? '' : 'none';
+  }
+
+  /* ── CART ─── */
+  function addCart(id) {
+    const p = products.find(x => x.id === id);
+    const existing = cart.find(x => x.id === id);
+    if (existing) { existing.qty++; }
+    else { cart.push({ id: p.id, name: p.name, price: p.price, bg: p.bg, qty: 1 }); }
+    updateBadges();
+    renderCart();
+    showToast(`${p.name} adicionado ao carrinho!`, 'success');
+  }
+
+  function removeFromCart(id) {
+    cart = cart.filter(x => x.id !== id);
+    updateBadges(); renderCart();
+  }
+
+  function changeQty(id, delta) {
+    const item = cart.find(x => x.id === id);
+    if (!item) return;
+    item.qty += delta;
+    if (item.qty <= 0) return removeFromCart(id);
+    updateBadges(); renderCart();
+  }
+
+  function renderCart() {
+    const body = document.getElementById('cartBody');
+    const footer = document.getElementById('cartFooter');
+    if (!cart.length) {
+      body.innerHTML = `<div class="drawer-empty">
+        <svg viewBox="0 0 24 24"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
+        <p>Seu carrinho está vazio.<br>Adicione produtos para começar.</p>
+        <button class="btn-ghost" style="margin-top:.5rem" onclick="closeDrawer();document.getElementById('produtos').scrollIntoView({behavior:'smooth'})">Ver produtos</button>
+      </div>`;
+      footer.style.display = 'none';
+      return;
+    }
+    body.innerHTML = cart.map(item => `
+      <div class="drawer-item">
+        ${productImgSVG(item.bg)}
+        <div class="drawer-item-info">
+          <p class="drawer-item-name">${item.name}</p>
+          <p class="drawer-item-price">${fmtPrice(item.price)}</p>
+          <div class="drawer-item-actions">
+            <button class="qty-btn" onclick="changeQty(${item.id},-1)" aria-label="Diminuir quantidade">−</button>
+            <span class="qty-val">${item.qty}</span>
+            <button class="qty-btn" onclick="changeQty(${item.id},1)" aria-label="Aumentar quantidade">+</button>
+            <button class="remove-btn" onclick="removeFromCart(${item.id})" aria-label="Remover item">
+              <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>`).join('');
+    const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    document.getElementById('cartTotal').textContent = fmtPrice(total);
+    footer.style.display = '';
+  }
+
+  /* ── FAVORITES ─── */
+  function toggleFav(id) {
+    const p = products.find(x => x.id === id);
+    const idx = favs.findIndex(x => x.id === id);
+    if (idx >= 0) {
+      favs.splice(idx, 1);
+      showToast(`${p.name} removido dos favoritos`, 'info');
+    } else {
+      favs.push({ id: p.id, name: p.name, price: p.price, bg: p.bg });
+      showToast(`${p.name} adicionado aos favoritos!`, 'success');
+    }
+    updateBadges();
+    renderFavs();
+    updateFavButtons();
+  }
+
+  function removeFromFav(id) {
+    const p = products.find(x => x.id === id);
+    favs = favs.filter(x => x.id !== id);
+    updateBadges(); renderFavs(); updateFavButtons();
+    showToast(`${p.name} removido dos favoritos`, 'info');
+  }
+
+  function renderFavs() {
+    const body = document.getElementById('favBody');
+    if (!favs.length) {
+      body.innerHTML = `<div class="drawer-empty">
+        <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        <p>Nenhum favorito ainda.<br>Clique no ♥ nos produtos.</p>
+      </div>`;
+      return;
+    }
+    body.innerHTML = favs.map(item => `
+      <div class="drawer-item">
+        ${productImgSVG(item.bg)}
+        <div class="drawer-item-info">
+          <p class="drawer-item-name">${item.name}</p>
+          <p class="drawer-item-price">${fmtPrice(item.price)}</p>
+          <div class="drawer-item-actions">
+            <button class="qty-btn" style="width:auto;padding:0 .75rem;border-radius:20px" onclick="addCart(${item.id});closeDrawer()">+ Carrinho</button>
+            <button class="remove-btn" onclick="removeFromFav(${item.id})" aria-label="Remover favorito">
+              <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>`).join('');
+  }
+
+  function updateFavButtons() {
+    products.forEach(p => {
+      const btn = document.getElementById(`fav-${p.id}`);
+      if (!btn) return;
+      const isFav = favs.some(x => x.id === p.id);
+      btn.style.color = isFav ? '#e8587a' : '';
+      btn.setAttribute('aria-label', isFav ? `Remover ${p.name} dos favoritos` : `Adicionar ${p.name} aos favoritos`);
+    });
+  }
+
+  /* ── DRAWER OPEN / CLOSE ─── */
+  function openDrawer(type) {
+    if (type === 'cart') { renderCart(); document.getElementById('cartDrawer').classList.add('open'); }
+    if (type === 'fav')  { renderFavs(); document.getElementById('favDrawer').classList.add('open'); }
+    document.getElementById('drawerOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeDrawer() {
+    document.getElementById('cartDrawer').classList.remove('open');
+    document.getElementById('favDrawer').classList.remove('open');
+    document.getElementById('drawerOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+
+  /* ── BUILD PRODUCTS ─── */
+  function buildProducts() {
+    const grid = document.getElementById('productGrid');
+    products.forEach(p => {
+      const card = document.createElement('div');
+      card.className = 'product-card reveal';
+      card.innerHTML = `
+        <div class="product-img" style="background:${p.bg}">
+          <svg viewBox="0 0 24 24" fill="rgba(200,120,150,.4)"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/></svg>
+          ${p.badge ? `<span class="product-badge">${p.badge}</span>` : ''}
+          <button id="fav-${p.id}" class="fav-heart-btn" style="position:absolute;top:.75rem;left:.75rem;background:rgba(255,255,255,.85);border-radius:50%;width:34px;height:34px;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.1)"
+            aria-label="Adicionar ${p.name} aos favoritos" onclick="toggleFav(${p.id})">
+            <svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          </button>
+        </div>
+        <div class="product-body">
+          <p class="product-name">${p.name}</p>
+          <p class="product-desc">${p.desc}</p>
+          <div class="product-stars">
+            <div class="stars-svg">${starSVG().repeat(5)}</div>
+            <span class="review-count">(${p.rating} avaliações)</span>
+          </div>
+          <div class="product-footer">
+            <div class="price-wrap">
+              <span class="price-main">R$ ${p.price.toFixed(2)}</span>
+              ${p.old ? `<span class="price-old">R$ ${p.old.toFixed(2)}</span>` : ''}
+            </div>
+            <button class="add-btn" aria-label="Adicionar ${p.name} ao carrinho" onclick="addCart(${p.id})">
+              <svg viewBox="0 0 24 24"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
+            </button>
+          </div>
+        </div>`;
+      grid.appendChild(card);
+    });
+    observeReveal();
+  }
+
+  /* ── TOAST ─── */
+  function showToast(msg, type = 'info') {
+    const container = document.getElementById('toast-container');
+    const t = document.createElement('div');
+    t.className = `toast ${type}`;
+    t.textContent = msg;
+    container.appendChild(t);
+    requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add('show')));
+    setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 300); }, 3000);
+  }
+
+  /* ── NEWSLETTER ─── */
+  function handleNewsletter() {
+    const v = document.getElementById('nlEmail').value.trim();
+    if (!v) return showToast('Insira seu email', 'error');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return showToast('Email inválido — tente novamente', 'error');
+    showToast('Inscrição confirmada! Seu desconto chegará em breve.', 'success');
+    document.getElementById('nlEmail').value = '';
+  }
+
+  /* ── CONTACT ─── */
+  function handleContact() {
+    const n = document.getElementById('c-name').value.trim();
+    const e = document.getElementById('c-email').value.trim();
+    const m = document.getElementById('c-msg').value.trim();
+    if (!n || !e || !m) return showToast('Preencha todos os campos', 'error');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return showToast('Email inválido', 'error');
+    showToast('Mensagem enviada! Retornaremos em até 24h.', 'success');
+    ['c-name','c-email','c-msg'].forEach(id => document.getElementById(id).value = '');
+  }
+
+  /* ── MOBILE MENU ─── */
+  function toggleMenu() {
+    document.getElementById('hamburger').classList.toggle('open');
+    document.getElementById('mobileMenu').classList.toggle('open');
+  }
+  function closeMenu() {
+    document.getElementById('hamburger').classList.remove('open');
+    document.getElementById('mobileMenu').classList.remove('open');
+  }
+
+  /* ── SCROLL REVEAL ─── */
+  function observeReveal() {
+    const els = document.querySelectorAll('.reveal:not(.visible)');
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    els.forEach(el => io.observe(el));
+  }
+
+  /* ── INIT ─── */
+  document.addEventListener('DOMContentLoaded', () => {
+    buildProducts();
+    observeReveal();
+  });
+</script>
+</body>
+</html>
