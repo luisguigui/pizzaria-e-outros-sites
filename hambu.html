@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="CraftBurger OS — Sistema inteligente de hamburgueria artesanal premium com cardápio, pedidos e analytics.">
+  <meta name="author" content="Luis Guilherme Gomes">
+  <meta name="theme-color" content="#f59e0b" id="metaThemeColor">
+  <title>CraftBurger OS — Sistema Inteligente de Hamburgueria</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    :root {
+      --brand:         #f59e0b;  --brand-dark:    #d97706;
+      --brand-light:   rgba(245,158,11,.14);
+      --brand-border:  rgba(245,158,11,.28);
+      --brand-text:    #0f172a;
+
+      --nav-bg:        #0f172a;  --nav-text:      #f8fafc;
+      --nav-hover:     rgba(255,255,255,.09);
+
+      --page-bg:       #f8fafc;
+      --surface:       #ffffff;  --surface-alt:   #f8fafc;
+      --surface-border:#e2e8f0;
+
+      --text:          #0f172a;  --text-muted:    #64748b;
+      --price:         #059669;
+
+      --hero-bg:       #0f172a;  --hero-accent:   #f59e0b;
+      --input-bg:      #ffffff;  --input-border:  #e2e8f0;
+      --summary-bg:    #0f172a;  --summary-text:  #f8fafc;
+      --success:       #10b981;  --danger:        #ef4444;
+    }
+
+    /* 🔥 Chama */
+    [data-theme="fire"] {
+      --brand:         #ef4444;  --brand-dark:    #dc2626;
+      --brand-light:   rgba(239,68,68,.14);
+      --brand-border:  rgba(239,68,68,.28);
+      --brand-text:    #ffffff;
+      --nav-bg:        rgba(20,5,5,.97);   --nav-text:   #fee2e2;
+      --nav-hover:     rgba(239,68,68,.1);
+      --page-bg:       #130303;
+      --surface:       #1e0808;  --surface-alt:   #160505;
+      --surface-border:#3d1010;
+      --text:          #fee2e2;  --text-muted:    #fca5a5;
+      --price:         #f87171;
+      --hero-bg:       #1e0808;  --hero-accent:   #ef4444;
+      --input-bg:      #1e0808;  --input-border:  #3d1010;
+      --summary-bg:    #0a0202;  --summary-text:  #fee2e2;
+    }
+
+    /* 🌙 Midnight */
+    [data-theme="midnight"] {
+      --brand:         #3b82f6;  --brand-dark:    #2563eb;
+      --brand-light:   rgba(59,130,246,.14);
+      --brand-border:  rgba(59,130,246,.3);
+      --brand-text:    #ffffff;
+      --nav-bg:        rgba(10,22,40,.97);  --nav-text:  #e2e8f0;
+      --nav-hover:     rgba(255,255,255,.07);
+      --page-bg:       #0a1628;
+      --surface:       #132238;  --surface-alt:   #0d1a2e;
+      --surface-border:#1e3554;
+      --text:          #e2e8f0;  --text-muted:    #94a3b8;
+      --price:         #34d399;
+      --hero-bg:       #0d1f3c;  --hero-accent:   #3b82f6;
+      --input-bg:      #132238;  --input-border:  #1e3554;
+      --summary-bg:    #060d1a;  --summary-text:  #e2e8f0;
+    }
+
+    /* ⚡ Cyber */
+    [data-theme="cyber"] {
+      --brand:         #00d4aa;  --brand-dark:    #00b392;
+      --brand-light:   rgba(0,212,170,.1);
+      --brand-border:  rgba(0,212,170,.28);
+      --brand-text:    #001a14;
+      --nav-bg:        rgba(5,12,9,.97);    --nav-text:  #00d4aa;
+      --nav-hover:     rgba(0,212,170,.1);
+      --page-bg:       #0d1117;
+      --surface:       #0f1e18;  --surface-alt:   #0a1612;
+      --surface-border:#1a3d2e;
+      --text:          #d8fff5;  --text-muted:    #7ecbb8;
+      --price:         #00d4aa;
+      --hero-bg:       #0a1810;  --hero-accent:   #00d4aa;
+      --input-bg:      #0f1e18;  --input-border:  #1a3d2e;
+      --summary-bg:    #060d09;  --summary-text:  #d8fff5;
+    }
+
+    /* ✨ Gold */
+    [data-theme="gold"] {
+      --brand:         #d4a017;  --brand-dark:    #b88c10;
+      --brand-light:   rgba(212,160,23,.1);
+      --brand-border:  rgba(212,160,23,.28);
+      --brand-text:    #0f0800;
+      --nav-bg:        rgba(8,6,1,.98);     --nav-text:  #fef3c7;
+      --nav-hover:     rgba(212,160,23,.1);
+      --page-bg:       #0f0c02;
+      --surface:       #1c1a08;  --surface-alt:   #141108;
+      --surface-border:#2d2710;
+      --text:          #fef3c7;  --text-muted:    #c9a842;
+      --price:         #d4a017;
+      --hero-bg:       #1a1507;  --hero-accent:   #d4a017;
+      --input-bg:      #1c1a08;  --input-border:  #2d2710;
+      --summary-bg:    #060500;  --summary-text:  #fef3c7;
+    }
+
+    /* 🖤 Carbon */
+    [data-theme="carbon"] {
+      --brand:         #94a3b8;  --brand-dark:    #7c8fa5;
+      --brand-light:   rgba(148,163,184,.09);
+      --brand-border:  rgba(148,163,184,.16);
+      --brand-text:    #0f172a;
+      --nav-bg:        rgba(12,12,14,.98);  --nav-text:  #cbd5e1;
+      --nav-hover:     rgba(255,255,255,.06);
+      --page-bg:       #09090b;
+      --surface:       #18181b;  --surface-alt:   #111113;
+      --surface-border:#27272a;
+      --text:          #e4e4e7;  --text-muted:    #71717a;
+      --price:         #94a3b8;
+      --hero-bg:       #111115;  --hero-accent:   #94a3b8;
+      --input-bg:      #18181b;  --input-border:  #27272a;
+      --summary-bg:    #09090b;  --summary-text:  #e4e4e7;
+    }
+
+    /* ☀️ Claro */
+    [data-theme="white"] {
+      --brand:         #ea580c;  --brand-dark:    #c2410c;
+      --brand-light:   rgba(234,88,12,.1);
+      --brand-border:  rgba(234,88,12,.22);
+      --brand-text:    #ffffff;
+      --nav-bg:        rgba(255,255,255,.96); --nav-text: #1e293b;
+      --nav-hover:     rgba(0,0,0,.06);
+      --page-bg:       #ffffff;
+      --surface:       #ffffff;  --surface-alt:   #f9fafb;
+      --surface-border:#e5e7eb;
+      --text:          #111827;  --text-muted:    #6b7280;
+      --price:         #059669;
+      --hero-bg:       #f0f4f8;  --hero-accent:   #ea580c;
+      --input-bg:      #ffffff;  --input-border:  #e5e7eb;
+      --summary-bg:    #111827;  --summary-text:  #f9fafb;
+    }
+
+    /* 🕳️ Abyss */
+    [data-theme="abyss"] {
+      --brand:         #ff4500;  --brand-dark:    #e03d00;
+      --brand-light:   rgba(255,69,0,.1);
+      --brand-border:  rgba(255,69,0,.22);
+      --brand-text:    #ffffff;
+      --nav-bg:        rgba(0,0,0,.99);     --nav-text:  #f5f5f5;
+      --nav-hover:     rgba(255,255,255,.05);
+      --page-bg:       #000000;
+      --surface:       #0a0a0a;  --surface-alt:   #060606;
+      --surface-border:#1c1c1c;
+      --text:          #f5f5f5;  --text-muted:    #737373;
+      --price:         #ff4500;
+      --hero-bg:       #050505;  --hero-accent:   #ff4500;
+      --input-bg:      #0a0a0a;  --input-border:  #1c1c1c;
+      --summary-bg:    #000000;  --summary-text:  #f5f5f5;
+    }
+
+    /* 🌑 Dark */
+    [data-theme="dark"] {
+      --brand:         #e5e7eb;  --brand-dark:    #d1d5db;
+      --brand-light:   rgba(229,231,235,.08);
+      --brand-border:  rgba(229,231,235,.13);
+      --brand-text:    #111111;
+      --nav-bg:        rgba(8,8,8,.99);     --nav-text:  #e5e7eb;
+      --nav-hover:     rgba(255,255,255,.05);
+      --page-bg:       #111111;
+      --surface:       #1c1c1e;  --surface-alt:   #141416;
+      --surface-border:#2c2c2e;
+      --text:          #f5f5f7;  --text-muted:    #8e8e93;
+      --price:         #d1d5db;
+      --hero-bg:       #161616;  --hero-accent:   #d1d5db;
+      --input-bg:      #1c1c1e;  --input-border:  #2c2c2e;
+      --summary-bg:    #0a0a0a;  --summary-text:  #f5f5f7;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       BASE GLOBAL — variáveis aplicadas a tudo
+    ═══════════════════════════════════════════════════════════ */
+    body {
+      background-color: var(--page-bg);
+      color: var(--text);
+      transition: background-color .3s ease, color .25s ease;
+    }
+
+    /* ── Header ── */
+    .site-header {
+      background: var(--nav-bg) !important;
+      border-bottom: 1px solid var(--brand-border) !important;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .nav-link {
+      color: var(--nav-text) !important;
+      font-weight: 600;
+      padding: .5rem 1rem;
+      border-radius: .75rem;
+      transition: background .15s;
+      display: inline-block;
+    }
+    .nav-link:hover { background: var(--nav-hover) !important; }
+    .logo-name { color: var(--nav-text) !important; }
+    .logo-sub  { color: var(--text-muted) !important; }
+
+    /* Botão primário nav */
+    .nav-cta {
+      background: var(--brand) !important;
+      color: var(--brand-text) !important;
+      font-weight: 700; font-size: .875rem;
+      padding: .625rem 1rem;
+      border-radius: .75rem;
+      display: inline-flex; align-items: center; gap: .5rem;
+      transition: background .15s, transform .1s;
+      border: none; cursor: pointer;
+    }
+    .nav-cta:hover  { background: var(--brand-dark) !important; }
+    .nav-cta:active { transform: scale(.97); }
+    .nav-cta.auth-ok {
+      background: transparent !important;
+      border: 1.5px solid var(--brand-border) !important;
+      color: var(--brand) !important;
+    }
+
+    /* Mobile menu */
+    #mobileMenu {
+      background: var(--nav-bg) !important;
+      border-top: 1px solid var(--brand-border) !important;
+    }
+    #mobileMenu .mobile-link {
+      color: var(--nav-text) !important;
+      font-weight: 600;
+      display: block;
+      padding: .625rem 1rem;
+      border-radius: .75rem;
+      transition: background .15s;
+    }
+    #mobileMenu .mobile-link:hover { background: var(--nav-hover) !important; }
+
+    /* ── Banner ── */
+    .info-banner {
+      background: var(--brand) !important;
+      color: var(--brand-text) !important;
+    }
+
+    /* ── Superfícies ── */
+    .t-card {
+      background: var(--surface) !important;
+      border: 1px solid var(--surface-border) !important;
+      color: var(--text) !important;
+      transition: background .25s, border-color .25s, box-shadow .25s;
+    }
+    .t-card h3 { color: var(--text) !important; }
+    .t-muted   { color: var(--text-muted) !important; }
+    .t-price   { color: var(--price) !important; font-weight: 900; }
+    .t-brand   { color: var(--brand) !important; }
+
+    /* ── Botão de marca ── */
+    .btn-brand {
+      background: var(--brand) !important;
+      color: var(--brand-text) !important;
+      font-weight: 700;
+      border-radius: .75rem;
+      transition: background .15s, transform .1s;
+      border: none; cursor: pointer;
+    }
+    .btn-brand:hover  { background: var(--brand-dark) !important; }
+    .btn-brand:active { transform: scale(.97); }
+
+    /* ── Hero ── */
+    .hero-section  { background: var(--hero-bg) !important; }
+    .hero-accent   { color: var(--hero-accent) !important; }
+
+    /* ── Inputs ── */
+    #searchInput,
+    .t-input {
+      background: var(--input-bg) !important;
+      border: 1px solid var(--input-border) !important;
+      color: var(--text) !important;
+      border-radius: .75rem;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    #searchInput::placeholder,
+    .t-input::placeholder { color: var(--text-muted); opacity: .75; }
+    #searchInput:focus,
+    .t-input:focus {
+      border-color: var(--brand) !important;
+      box-shadow: 0 0 0 4px var(--brand-light) !important;
+    }
+
+    /* ── Filter buttons ── */
+    .filter-btn {
+      background: var(--surface);
+      border: 1.5px solid var(--surface-border);
+      color: var(--text-muted);
+      padding: .575rem 1.125rem;
+      border-radius: .75rem;
+      font-weight: 700; font-size: .875rem;
+      transition: all .15s; cursor: pointer;
+    }
+    .filter-btn:hover { border-color: var(--brand); color: var(--brand); }
+    .filter-btn.active {
+      background: var(--brand) !important;
+      border-color: var(--brand) !important;
+      color: var(--brand-text) !important;
+    }
+
+    /* ── Dropdowns ── */
+    .dd-trigger {
+      background: var(--surface-alt) !important;
+      border: 1px solid var(--surface-border) !important;
+      color: var(--nav-text) !important;
+      font-size: .75rem; font-weight: 700;
+      padding: .4rem .625rem;
+      border-radius: .75rem;
+      display: inline-flex; align-items: center; gap: .375rem;
+      cursor: pointer; transition: background .15s;
+    }
+    .dd-trigger:hover { background: var(--nav-hover) !important; }
+    .dd-trigger .ddi  { color: var(--text-muted) !important; }
+
+    .dd-panel {
+      background: var(--surface) !important;
+      border: 1px solid var(--surface-border) !important;
+    }
+    .dd-item {
+      color: var(--text) !important; font-size: .8rem;
+      display: flex; align-items: center; gap: .625rem;
+      padding: .575rem 1rem; width: 100%; text-align: left;
+      cursor: pointer; background: transparent; border: none;
+      transition: background .1s;
+    }
+    .dd-item:hover { background: var(--surface-alt) !important; }
+    .theme-dot { width: 1rem; height: 1rem; border-radius: 50%; flex-shrink: 0; }
+
+    /* ── Section typography ── */
+    .s-title  { color: var(--text) !important; }
+    .s-sub    { color: var(--text-muted) !important; }
+    .s-border { border-color: var(--surface-border) !important; }
+
+    /* ── Stats panel (sobre) ── */
+    .stats-panel {
+      background: var(--summary-bg) !important;
+      color: var(--summary-text) !important;
+    }
+
+    /* ── Contact icon ── */
+    .c-icon { color: var(--brand) !important; }
+
+    /* ── Dashboard cards ── */
+    .dash-kpi {
+      background: var(--surface-alt) !important;
+      border: 1px solid var(--surface-border) !important;
+    }
+    .dash-kpi-lbl { color: var(--text-muted) !important; }
+    .dash-kpi-val { color: var(--text) !important; }
+    .dash-chart   {
+      background: var(--surface) !important;
+      border: 1px solid var(--surface-border) !important;
+    }
+    .dash-chart-lbl { color: var(--text-muted) !important; }
+
+    /* ── Cart Panel ── */
+    #cartPanel {
+      background: var(--surface) !important;
+      border-left: 1px solid var(--surface-border) !important;
+    }
+    .cart-hdr {
+      background: var(--summary-bg) !important;
+      color: var(--summary-text) !important;
+    }
+    .cart-ftr {
+      background: var(--surface-alt) !important;
+      border-top: 1px solid var(--surface-border) !important;
+    }
+    #cartTotal       { color: var(--text) !important; }
+    .cart-total-lbl  { color: var(--text-muted) !important; }
+    .cart-row {
+      background: var(--surface-alt) !important;
+      border: 1px solid var(--surface-border) !important;
+      border-radius: .75rem; padding: .875rem;
+      display: flex; justify-content: space-between;
+      align-items: center; gap: .5rem;
+    }
+    .cart-row-name  { color: var(--text) !important; font-weight: 700; font-size: .75rem; }
+    .cart-row-price { color: var(--price) !important; font-weight: 900; font-size: .75rem; }
+    .cart-qty {
+      display: flex; align-items: center; gap: .25rem;
+      background: var(--surface) !important;
+      border: 1px solid var(--surface-border) !important;
+      border-radius: .5rem; padding: .2rem .25rem;
+    }
+    .cqb {
+      color: var(--text-muted) !important; background: transparent; border: none;
+      padding: .1rem .375rem; border-radius: .25rem; cursor: pointer;
+      font-weight: 700; font-size: .875rem; transition: background .1s;
+    }
+    .cqb:hover { background: var(--surface-alt) !important; }
+    .cqn { color: var(--text) !important; font-weight: 700; font-size: .75rem; padding: 0 .25rem; }
+    .cdl {
+      color: var(--text-muted) !important; background: transparent; border: none;
+      padding: .375rem; border-radius: .5rem; cursor: pointer; transition: all .1s;
+    }
+    .cdl:hover { color: #ef4444 !important; background: rgba(239,68,68,.1) !important; }
+
+    /* Cart FAB */
+    #cartButton { background: var(--summary-bg) !important; }
+    #cartCount  { background: var(--brand) !important; color: var(--brand-text) !important; }
+
+    /* ── Modal ── */
+    .modal-panel {
+      background: var(--surface) !important;
+      border: 1px solid var(--surface-border) !important;
+    }
+    .modal-hdr {
+      background: var(--summary-bg) !important;
+      color: var(--summary-text) !important;
+    }
+    .modal-lbl {
+      color: var(--text-muted) !important;
+      font-size: .7rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .06em;
+      display: block; margin-bottom: .375rem;
+    }
+    .modal-note { color: var(--text-muted) !important; }
+
+    /* ── Empty search state ── */
+    #emptySearchState {
+      background: var(--surface-alt) !important;
+      border-color: var(--surface-border) !important;
+    }
+    #emptySearchState h3 { color: var(--text) !important; }
+    #emptySearchState p  { color: var(--text-muted) !important; }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: var(--surface-alt); }
+    ::-webkit-scrollbar-thumb { background: var(--surface-border); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--brand); }
+
+    /* ── Animations ── */
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in { animation: fadeSlideIn .3s ease-out both; }
+
+    @keyframes badgePulse {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: .85; transform: scale(1.05); }
+    }
+    .badge-pulse { animation: badgePulse 2.6s ease-in-out infinite; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- Backdrop overlay -->
+  <div id="backdropOverlay" class="hidden fixed inset-0 bg-black/50 z-40 backdrop-blur-sm" aria-hidden="true"></div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       HEADER / NAV
+  ═══════════════════════════════════════════════════════ -->
+  <header class="site-header sticky top-0 z-40">
+    <nav class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" aria-label="Navegação Principal">
+      <div class="flex h-20 items-center justify-between">
+
+        <!-- Logo -->
+        <a href="#home" class="flex items-center gap-3 group" aria-label="Ir para a página inicial">
+          <div class="h-11 w-11 rounded-2xl flex items-center justify-center shadow-md transition-opacity"
+               style="background:var(--brand)">
+            <i data-lucide="beef" class="h-6 w-6" style="color:var(--brand-text)" aria-hidden="true"></i>
+          </div>
+          <div>
+            <span class="logo-name block font-extrabold tracking-tight text-xl leading-none">CraftBurger</span>
+            <span class="logo-sub text-[10px] font-bold tracking-wider uppercase">OS &amp; Delivery</span>
+          </div>
+        </a>
+
+        <!-- Desktop nav links -->
+        <div class="hidden md:flex items-center gap-1">
+          <a href="#home"    data-i18n="navHome"    class="nav-link">Início</a>
+          <a href="#menu"    data-i18n="navMenu"    class="nav-link">Cardápio</a>
+          <a href="#sobre"   data-i18n="navHistory" class="nav-link">Nossa História</a>
+          <a href="#contato" data-i18n="navContact" class="nav-link">Contato</a>
+          <div id="adminNavLinks" class="flex items-center gap-1"></div>
+
+          <div class="h-6 w-px mx-2" style="background:var(--surface-border)" aria-hidden="true"></div>
+
+          <!-- Language picker -->
+          <div class="relative" id="langDDContainer">
+            <button type="button" onclick="window.toggleDD('langDD', event)" class="dd-trigger">
+              <i data-lucide="globe"        class="ddi w-3.5 h-3.5"></i>
+              <span id="currentLangLabel">PT-BR</span>
+              <i data-lucide="chevron-down" class="ddi w-3 h-3"></i>
+            </button>
+            <div id="langDD" class="dd-panel hidden absolute right-0 mt-2 w-36 rounded-xl shadow-xl z-50 overflow-hidden">
+              <div class="py-1">
+                <button type="button" onclick="window.changeLang('pt')" class="dd-item">🇧🇷 PT-BR</button>
+                <button type="button" onclick="window.changeLang('en')" class="dd-item">🇺🇸 English</button>
+                <button type="button" onclick="window.changeLang('es')" class="dd-item">🇪🇸 Español</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Theme picker — todos os 9 temas -->
+          <div class="relative" id="themeDDContainer">
+            <button type="button" onclick="window.toggleDD('themeDD', event)" class="dd-trigger">
+              <i data-lucide="palette"      class="ddi w-3.5 h-3.5"></i>
+              <span id="currentThemeLabel">Padrão</span>
+              <i data-lucide="chevron-down" class="ddi w-3 h-3"></i>
+            </button>
+            <div id="themeDD" class="dd-panel hidden absolute right-0 mt-2 w-52 rounded-xl shadow-xl z-50 overflow-hidden">
+              <div class="py-1">
+                <button type="button" onclick="window.changeTheme('default')"  class="dd-item"><span class="theme-dot" style="background:#f59e0b"></span>Padrão (Amber)</button>
+                <button type="button" onclick="window.changeTheme('fire')"     class="dd-item"><span class="theme-dot" style="background:#ef4444"></span>Chama (Fire)</button>
+                <button type="button" onclick="window.changeTheme('midnight')" class="dd-item"><span class="theme-dot" style="background:#3b82f6"></span>Midnight</button>
+                <button type="button" onclick="window.changeTheme('cyber')"    class="dd-item"><span class="theme-dot" style="background:#00d4aa"></span>Cyber</button>
+                <button type="button" onclick="window.changeTheme('gold')"     class="dd-item"><span class="theme-dot" style="background:#d4a017"></span>Gold</button>
+                <button type="button" onclick="window.changeTheme('carbon')"   class="dd-item"><span class="theme-dot" style="background:#94a3b8"></span>Carbon</button>
+                <button type="button" onclick="window.changeTheme('white')"    class="dd-item"><span class="theme-dot" style="background:#ea580c;box-shadow:0 0 0 1.5px #e5e7eb inset"></span>Claro</button>
+                <button type="button" onclick="window.changeTheme('abyss')"    class="dd-item"><span class="theme-dot" style="background:#ff4500"></span>Abyss</button>
+                <button type="button" onclick="window.changeTheme('dark')"     class="dd-item"><span class="theme-dot" style="background:#e5e7eb;box-shadow:0 0 0 1.5px #6b7280 inset"></span>Dark</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Auth button -->
+          <button type="button" id="loginBtn" class="nav-cta ml-1">
+            <i data-lucide="log-in" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-i18n="btnRestricted">Acesso Restrito</span>
+          </button>
+        </div>
+
+        <!-- Mobile hamburger -->
+        <button type="button" id="mobileMenuBtn" class="md:hidden p-2 rounded-xl nav-link"
+                aria-expanded="false" aria-controls="mobileMenu" aria-label="Abrir menu">
+          <i data-lucide="menu" class="h-6 w-6" aria-hidden="true"></i>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Mobile menu -->
+    <div id="mobileMenu" class="md:hidden hidden border-t pb-6 pt-2 px-4 space-y-1">
+      <a href="#home"    data-i18n="navHome"    class="mobile-link">Início</a>
+      <a href="#menu"    data-i18n="navMenu"    class="mobile-link">Cardápio</a>
+      <a href="#sobre"   data-i18n="navHistory" class="mobile-link">Nossa História</a>
+      <a href="#contato" data-i18n="navContact" class="mobile-link">Contato</a>
+      <div id="adminMobileNavLinks" class="space-y-1"></div>
+      <button type="button" id="mobileLoginBtn" data-i18n="btnRestricted"
+              class="nav-cta w-full justify-center mt-4">Acesso Restrito</button>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════════════════
+       INFO BANNER
+  ═══════════════════════════════════════════════════════ -->
+  <div class="info-banner px-4 py-2 text-center text-xs font-bold tracking-wide flex items-center justify-center gap-2">
+    <i data-lucide="info" class="w-4 h-4 flex-shrink-0"></i>
+    <span data-i18n="footerBanner">Projeto de Gestão Comercial e acadêmico para hamburguers - Desenvolvido por Luis Guilherme Gomes - 2026.</span>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       MAIN CONTENT
+  ═══════════════════════════════════════════════════════ -->
+  <main class="flex-1">
+
+    <!-- HOME -->
+    <div id="homeContainer" class="fade-in">
+
+      <!-- Hero -->
+      <section class="hero-section relative text-white py-20 lg:py-32 overflow-hidden">
+        <div class="absolute inset-0 pointer-events-none"
+             style="background:radial-gradient(circle at 70% 30%,var(--brand-light),transparent 48%)"
+             aria-hidden="true"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-12 items-center relative z-10">
+          <div class="lg:col-span-7 space-y-6">
+            <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-bold"
+                  style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:var(--hero-accent)">
+              <i data-lucide="sparkles" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-i18n="heroBadge">Culinária Ultra-Artesanal Premium</span>
+            </span>
+            <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.1] text-white"
+                data-i18n="heroTitle">
+              Sabor estruturado com <span class="hero-accent">precisão artesanal</span>.
+            </h1>
+            <p class="text-base sm:text-lg max-w-xl font-medium leading-relaxed"
+               style="color:rgba(255,255,255,.72)" data-i18n="heroDesc">
+              Blends exclusivos de carne Wagyu e Angus, pães brioche assados diariamente e molhos secretos desenvolvidos por chefs renomados.
+            </p>
+            <div class="flex flex-wrap gap-4 pt-2">
+              <a href="#menu" class="btn-brand px-8 py-3.5 text-sm shadow-lg flex items-center gap-2">
+                <span data-i18n="btnMenu">Ver Cardápio</span>
+                <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+              </a>
+              <a href="#contato" data-i18n="btnSupport"
+                 class="px-8 py-3.5 rounded-xl text-sm font-bold transition-all"
+                 style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);color:#fff">
+                Suporte &amp; Contato
+              </a>
+            </div>
+          </div>
+          <div class="lg:col-span-5 flex justify-center relative">
+            <div class="absolute -inset-6 rounded-full blur-3xl animate-pulse pointer-events-none"
+                 style="background:rgba(245,158,11,.08)" aria-hidden="true"></div>
+            <div class="relative h-64 w-64 sm:h-80 sm:w-80 rounded-[2.5rem] flex items-center justify-center shadow-2xl overflow-hidden aspect-square"
+                 style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)">
+              <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=80"
+                   width="320" height="320" alt="Hambúrguer artesanal gourmet suculento"
+                   class="w-full h-full object-cover opacity-80 mix-blend-overlay" loading="lazy">
+              <i data-lucide="chef-hat" class="absolute w-32 h-32 sm:w-44 sm:h-44 opacity-95"
+                 style="color:var(--hero-accent)" aria-hidden="true"></i>
+              <div class="badge-pulse absolute bottom-6 text-xs font-black tracking-wider uppercase px-4 py-1.5 rounded-full shadow-md"
+                   style="background:var(--brand);color:var(--brand-text)" data-i18n="badgeSince">Desde 2015</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Diferenciais -->
+      <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20" aria-label="Nossos Diferenciais">
+        <div class="text-center max-w-3xl mx-auto mb-14">
+          <h2 class="s-title text-3xl font-extrabold tracking-tight" data-i18n="diffTitle">Arquitetura de Qualidade Simplificada</h2>
+          <p class="s-sub font-medium mt-2" data-i18n="diffSub">Por que somos a Hamburgueria preferida da comunidade tech e executiva?</p>
+        </div>
+        <div class="grid md:grid-cols-3 gap-6">
+          <div class="t-card p-8 rounded-2xl shadow-xl transition-all hover:-translate-y-1 text-center space-y-3">
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center mx-auto"
+                 style="background:rgba(16,185,129,.12);color:#10b981">
+              <i data-lucide="leaf" class="w-6 h-6" aria-hidden="true"></i>
+            </div>
+            <h3 class="text-lg font-bold" data-i18n="diff1Title">Insumos Selecionados</h3>
+            <p class="text-sm font-medium leading-relaxed t-muted" data-i18n="diff1Desc">Rastreabilidade completa de carnes com certificação e hortifrúti hidropônico orgânico colhido no dia.</p>
+          </div>
+          <div class="t-card p-8 rounded-2xl shadow-xl transition-all hover:-translate-y-1 text-center space-y-3">
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center mx-auto"
+                 style="background:rgba(245,158,11,.12);color:#f59e0b">
+              <i data-lucide="zap" class="w-6 h-6" aria-hidden="true"></i>
+            </div>
+            <h3 class="text-lg font-bold" data-i18n="diff2Title">Logística de Alta Performance</h3>
+            <p class="text-sm font-medium leading-relaxed t-muted" data-i18n="diff2Desc">Esteira otimizada que garante o hambúrguer montado e embalado a vácuo térmico em menos de 12 minutos.</p>
+          </div>
+          <div class="t-card p-8 rounded-2xl shadow-xl transition-all hover:-translate-y-1 text-center space-y-3">
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center mx-auto"
+                 style="background:rgba(239,68,68,.12);color:#ef4444">
+              <i data-lucide="heart" class="w-6 h-6" aria-hidden="true"></i>
+            </div>
+            <h3 class="text-lg font-bold" data-i18n="diff3Title">Engenharia Gastronômica</h3>
+            <p class="text-sm font-medium leading-relaxed t-muted" data-i18n="diff3Desc">Equilíbrio molecular exato de gordura e suculência (75% acém / 25% peito e costela moídos na hora).</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- MENU -->
+    <section id="menuSection" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 fade-in space-y-8">
+      <div class="s-border flex flex-col md:flex-row md:items-end justify-between border-b pb-6 gap-4">
+        <div>
+          <h2 class="s-title text-3xl font-extrabold tracking-tight" data-i18n="menuTitle">Menu Exclusivo</h2>
+          <p class="s-sub font-medium mt-1" data-i18n="menuSub">Busque, filtre e monte seu combo customizado</p>
+        </div>
+        <div class="relative w-full md:w-80">
+          <label for="searchInput" class="sr-only">Buscar produto no menu</label>
+          <input id="searchInput" type="text" placeholder="Buscar produto..."
+                 class="w-full pl-11 pr-4 py-3 text-sm font-medium">
+          <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none"
+             style="color:var(--text-muted)" aria-hidden="true"></i>
+        </div>
+      </div>
+
+      <div id="filterContainer" class="flex flex-wrap gap-2">
+        <button type="button" data-filter="todos"           class="filter-btn active" data-i18n="filterAll">Todos os Itens</button>
+        <button type="button" data-filter="hamburgueres"    class="filter-btn" data-i18n="filterBurgers">Burgers Artesanais</button>
+        <button type="button" data-filter="bebidas"         class="filter-btn" data-i18n="filterDrinks">Bebidas e Coquetéis</button>
+        <button type="button" data-filter="acompanhamentos" class="filter-btn" data-i18n="filterSides">Acompanhamentos</button>
+      </div>
+
+      <div id="menuGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+
+      <div id="emptySearchState" class="hidden text-center py-16 px-4 border border-dashed rounded-3xl max-w-md mx-auto space-y-3">
+        <div class="w-12 h-12 rounded-2xl flex items-center justify-center mx-auto"
+             style="background:var(--surface-alt);color:var(--text-muted)">
+          <i data-lucide="search-x" class="w-6 h-6"></i>
+        </div>
+        <h3 class="text-base font-bold">Item não encontrado</h3>
+        <p class="text-xs max-w-xs mx-auto">Não encontramos nenhum produto correspondente à sua busca. Tente outros termos.</p>
+      </div>
+    </section>
+
+    <!-- SOBRE -->
+    <section id="sobreSection" class="hidden max-w-5xl mx-auto px-4 py-16 fade-in space-y-8">
+      <div class="text-center">
+        <h2 class="s-title text-3xl font-extrabold" data-i18n="cultureTitle">A Nossa Cultura</h2>
+        <p class="s-sub font-medium mt-1" data-i18n="cultureSub">Como unimos tecnologia, gestão e alta gastronomia</p>
+      </div>
+      <div class="grid md:grid-cols-2 gap-6 items-stretch">
+        <div class="t-card rounded-2xl p-8 shadow-xl flex flex-col justify-center">
+          <p class="t-muted leading-relaxed font-medium" data-i18n="cultureDesc">Fundada em 2015, a CraftBurger nasceu da paixão pela combinação perfeita entre a precisão técnica da engenharia e a excelência gastronomica. Desenvolvemos processos de produção otimizados para garantir que cada hambúrguer chegue à sua mesa mantendo a suculência ideal.</p>
+        </div>
+        <div class="stats-panel rounded-2xl p-8 shadow-xl flex flex-col justify-center">
+          <div class="grid grid-cols-3 gap-4 text-center">
+            <div>
+              <p class="text-4xl font-black" style="color:var(--hero-accent)">11+</p>
+              <p class="text-xs font-bold mt-1 uppercase tracking-wide" style="opacity:.6" data-i18n="statYears">Anos</p>
+            </div>
+            <div>
+              <p class="text-4xl font-black" style="color:var(--hero-accent)">50k+</p>
+              <p class="text-xs font-bold mt-1 uppercase tracking-wide" style="opacity:.6" data-i18n="statClients">Clientes</p>
+            </div>
+            <div>
+              <p class="text-4xl font-black" style="color:var(--hero-accent)">100%</p>
+              <p class="text-xs font-bold mt-1 uppercase tracking-wide" style="opacity:.6">Premium</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTATO -->
+    <section id="contatoSection" class="hidden max-w-4xl mx-auto px-4 py-16 fade-in space-y-10">
+      <div class="text-center">
+        <h2 class="s-title text-3xl font-extrabold tracking-tight" data-i18n="contactTitle">Canais de Atendimento</h2>
+        <p class="s-sub font-medium mt-2" data-i18n="contactSub">Dúvidas, eventos Corporativos ou Feedbacks? Fale conosco.</p>
+      </div>
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="t-card p-6 rounded-2xl shadow-xl space-y-3">
+          <h3 class="text-lg font-bold flex items-center gap-2">
+            <i data-lucide="phone" class="c-icon w-5 h-5"></i>
+            <span data-i18n="contactDirect">Contato Direto</span>
+          </h3>
+          <p class="text-sm t-muted">Telefone: (34) 3333-4444<br>WhatsApp: (34) 99999-8888</p>
+        </div>
+        <div class="t-card p-6 rounded-2xl shadow-xl space-y-3">
+          <h3 class="text-lg font-bold flex items-center gap-2">
+            <i data-lucide="map-pin" class="c-icon w-5 h-5"></i>
+            <span data-i18n="contactMap">Localização</span>
+          </h3>
+          <p class="text-sm t-muted">Av. Nenê Sabino, Uberaba - MG<br>Próximo à UNIUBE</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD (admin only — preenchido via JS) -->
+    <section id="dashboardSection" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 fade-in space-y-8"></section>
+
+  </main>
+
+  <!-- ═══════════════════════════════════════════════════════
+       LOGIN MODAL
+  ═══════════════════════════════════════════════════════ -->
+  <div id="loginModal" class="hidden fixed inset-0 z-50 items-center justify-center p-4"
+       role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-panel w-full max-w-md rounded-3xl shadow-2xl overflow-hidden fade-in relative z-50">
+      <div class="modal-hdr px-6 py-5 flex justify-between items-center">
+        <h3 id="modalTitle" class="text-lg font-bold">Painel Administrativo</h3>
+        <button type="button" id="closeLoginModalBtn"
+                class="p-1.5 rounded-xl transition-colors"
+                style="background:rgba(255,255,255,.1)"
+                aria-label="Fechar modal">
+          <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <p class="modal-note text-xs font-medium">
+          Nota: Apenas e-mails <span class="t-brand font-bold">@craftburger.com</span>
+          acessam dados corporativos (Faturamento / BI).
+        </p>
+        <div>
+          <label for="loginEmail" class="modal-lbl">E-mail corporativo</label>
+          <input id="loginEmail" type="email" placeholder="nome@craftburger.com" class="t-input w-full px-4 py-3">
+        </div>
+        <div>
+          <label for="loginPass" class="modal-lbl">Senha corporativa</label>
+          <input id="loginPass" type="password" placeholder="••••••••" class="t-input w-full px-4 py-3">
+        </div>
+        <button type="button" id="authSubmitBtn" class="btn-brand w-full py-3 rounded-xl text-sm">
+          Homologar Credenciais
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       CART SIDE PANEL
+  ═══════════════════════════════════════════════════════ -->
+  <div id="cartPanel"
+       class="fixed top-0 right-0 h-full w-full sm:w-96 shadow-2xl translate-x-full transition-transform duration-300 z-50 flex flex-col">
+
+    <div class="cart-hdr p-5 flex justify-between items-center flex-shrink-0">
+      <div class="flex items-center gap-2">
+        <i data-lucide="shopping-cart" class="w-5 h-5" style="color:var(--brand)" aria-hidden="true"></i>
+        <h3 class="text-lg font-bold">Seu Pedido</h3>
+      </div>
+      <button type="button" id="closeCartPanelBtn"
+              class="p-1.5 rounded-xl transition-colors"
+              style="background:rgba(255,255,255,.1)"
+              aria-label="Fechar carrinho">
+        <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <div id="cartItems" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+
+    <div class="cart-ftr p-5 space-y-4 flex-shrink-0">
+      <div class="flex justify-between items-center">
+        <span class="cart-total-lbl font-bold text-sm uppercase tracking-wide">Total do Pedido</span>
+        <span id="cartTotal" class="font-black text-2xl">R$ 0,00</span>
+      </div>
+      <button type="button" id="checkoutBtn" class="btn-brand w-full py-3.5 rounded-xl text-sm shadow-md">
+        Finalizar e Registrar Venda
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       CART FAB
+  ═══════════════════════════════════════════════════════ -->
+  <button type="button" id="cartButton"
+          class="fixed bottom-6 right-6 rounded-full p-4 shadow-xl z-30 transition-transform hover:scale-105"
+          aria-label="Visualizar carrinho">
+    <i data-lucide="shopping-cart" class="w-6 h-6" style="color:var(--brand)" aria-hidden="true"></i>
+    <span id="cartCount"
+          class="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full text-xs font-black flex items-center justify-center shadow">0</span>
+  </button>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SCRIPT
+  ═══════════════════════════════════════════════════════ -->
+  <script type="module">
+    'use strict';
+
+    const T = {
+      pt: {
+        navHome:'Início', navMenu:'Cardápio', navHistory:'Nossa História', navContact:'Contato',
+        btnRestricted:'Acesso Restrito', heroBadge:'Culinária Ultra-Artesanal Premium',
+        heroTitle:'Sabor estruturado com precisão artesanal.',
+        heroDesc:'Blends exclusivos de carne Wagyu e Angus, pães brioche assados diariamente e molhos secretos desenvolvidos por chefs renomados.',
+        btnMenu:'Ver Cardápio', btnSupport:'Suporte & Contato', badgeSince:'Desde 2015',
+        diffTitle:'Arquitetura de Qualidade Simplificada',
+        diffSub:'Por que somos a Hamburgueria preferida da comunidade tech e executiva?',
+        diff1Title:'Insumos Selecionados',
+        diff1Desc:'Rastreabilidade completa de carnes com certificação e hortifrúti hidropônico orgânico colhido no dia.',
+        diff2Title:'Logística de Alta Performance',
+        diff2Desc:'Esteira otimizada que garante o hambúrguer montado e embalado a vácuo térmico em menos de 12 minutos.',
+        diff3Title:'Engenharia Gastronômica',
+        diff3Desc:'Equilíbrio molecular exato de gordura e suculência (75% acém / 25% peito e costela moídos na hora).',
+        menuTitle:'Menu Exclusivo', menuSub:'Busque, filtre e monte seu combo customizado',
+        filterAll:'Todos os Itens', filterBurgers:'Burgers Artesanais',
+        filterDrinks:'Bebidas e Coquetéis', filterSides:'Acompanhamentos',
+        cultureTitle:'A Nossa Cultura', cultureSub:'Como unimos tecnologia, gestão e alta gastronomia',
+        cultureDesc:'Fundada em 2015, a CraftBurger nasceu da paixão pela combinação perfeita entre a precisão técnica da engenharia e a excelência gastronomica. Desenvolvemos processos de produção otimizados para garantir que cada hambúrguer chegue à sua mesa mantendo a suculência ideal.',
+        statYears:'Anos', statClients:'Clientes',
+        contactTitle:'Canais de Atendimento', contactSub:'Dúvidas, eventos Corporativos ou Feedbacks? Fale conosco.',
+        contactDirect:'Contato Direto', contactMap:'Localização',
+        footerBanner:'Projeto de Gestão Comercial e acadêmico para hamburguers - Desenvolvido por Luis Guilherme Gomes - 2026.'
+      },
+      en: {
+        navHome:'Home', navMenu:'Menu', navHistory:'Our History', navContact:'Contact',
+        btnRestricted:'Restricted Access', heroBadge:'Ultra-Handcrafted Premium Cuisine',
+        heroTitle:'Flavor structured with handcrafted precision.',
+        heroDesc:'Exclusive Wagyu and Angus beef blends, brioche buns baked daily, and secret sauces by renowned chefs.',
+        btnMenu:'View Menu', btnSupport:'Support & Contact', badgeSince:'Since 2015',
+        diffTitle:'Simplified Quality Architecture',
+        diffSub:'Why are we the preferred burger place for the tech and executive community?',
+        diff1Title:'Selected Ingredients',
+        diff1Desc:'Full traceability of certified meats and organic hydroponic greens harvested daily.',
+        diff2Title:'High-Performance Logistics',
+        diff2Desc:'Optimized belt system guaranteeing your burger is assembled and vacuum-packed in under 12 minutes.',
+        diff3Title:'Gastronomic Engineering',
+        diff3Desc:'Exact molecular balance of fat and juiciness (75% chuck / 25% brisket and ribs ground fresh).',
+        menuTitle:'Exclusive Menu', menuSub:'Search, filter, and build your customized combo',
+        filterAll:'All Items', filterBurgers:'Handcrafted Burgers',
+        filterDrinks:'Drinks & Cocktails', filterSides:'Sides',
+        cultureTitle:'Our Culture', cultureSub:'How we unite technology, management, and haute cuisine',
+        cultureDesc:'Founded in 2015, CraftBurger was born out of a passion for the perfect match between engineering precision and gastronomic excellence.',
+        statYears:'Years', statClients:'Clients',
+        contactTitle:'Customer Service Channels', contactSub:'Questions, Corporate events or Feedback? Reach out to us.',
+        contactDirect:'Direct Contact', contactMap:'Location',
+        footerBanner:'Commercial & Academic Management Project for burgers — Developed by Luis Guilherme Gomes — 2026.'
+      },
+      es: {
+        navHome:'Inicio', navMenu:'Menú', navHistory:'Nuestra Historia', navContact:'Contacto',
+        btnRestricted:'Acceso Restringido', heroBadge:'Cocina Premium Ultra Artesanal',
+        heroTitle:'Sabor estructurado con precisión artesanal.',
+        heroDesc:'Blends exclusivos de carne Wagyu y Angus, pan de brioche horneado a diario y salsas secretas de chefs renombrados.',
+        btnMenu:'Ver Menú', btnSupport:'Soporte y Contacto', badgeSince:'Desde 2015',
+        diffTitle:'Arquitectura de Calidad Simplificada',
+        diffSub:'¿Por qué somos la hamburguesería preferida de la comunidad tecnológica y ejecutiva?',
+        diff1Title:'Insumos Seleccionados',
+        diff1Desc:'Trazabilidad completa de carnes certificadas y verduras hidropónicas orgánicas cosechadas en el día.',
+        diff2Title:'Logística de Alto Rendimiento',
+        diff2Desc:'Cinta optimizada que garantiza la hamburguesa montada y envasada al vacío en menos de 12 minutos.',
+        diff3Title:'Ingeniería Gastronómica',
+        diff3Desc:'Equilibrio molecular exacto de grasa y jugosidad (75% aguja / 25% falda y costilla molidas al momento).',
+        menuTitle:'Menú Exclusivo', menuSub:'Busca, filtra y arma tu combo personalizado',
+        filterAll:'Todos los Artículos', filterBurgers:'Burgers Artesanales',
+        filterDrinks:'Bebidas y Cócteles', filterSides:'Acompañamientos',
+        cultureTitle:'Nuestra Cultura', cultureSub:'Cómo unimos tecnología, gestión y alta gastronomía',
+        cultureDesc:'Fundada en 2015, CraftBurger nació de la pasión por la combinación perfecta entre la precisión técnica de la ingeniería y la excelencia gastronómica.',
+        statYears:'Años', statClients:'Clientes',
+        contactTitle:'Canales de Atención', contactSub:'¿Dudas, eventos corporativos o comentarios? Hable con nosotros.',
+        contactDirect:'Contacto Directo', contactMap:'Ubicación',
+        footerBanner:'Proyecto de Gestión Comercial y Académica — Desarrollado por Luis Guilherme Gomes — 2026.'
+      }
+    };
+
+    /* ── Cardápio ─────────────────────────────────────────── */
+    const MENU = [
+      { id:1,  cat:'hamburgueres',    nome:'Clássico Suíço',         desc:'Pão brioche, blend Wagyu 180g, queijo suíço derretido e maionese trufada da casa.',               preco:28.90, img:'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=80' },
+      { id:2,  cat:'hamburgueres',    nome:'Bacon Crocante',          desc:'Cheddar inglês legítimo, bacon defumado crocante e cebola roxa caramelizada.',                   preco:32.90, img:'https://images.unsplash.com/photo-1553979459-d2229ba7433b?auto=format&fit=crop&w=500&q=80' },
+      { id:3,  cat:'hamburgueres',    nome:'Gourmet Brie Trufado',    desc:'Blend nobre 180g, queijo brie empanado, rúcula baby e geleia de pimenta defumada.',              preco:42.90, img:'https://images.unsplash.com/photo-1586190848861-99aa4a171e90?auto=format&fit=crop&w=500&q=80' },
+      { id:7,  cat:'hamburgueres',    nome:'Craft Smash Cheddar',     desc:'Dois blends smash de 70g prensados na chapa, cheddar duplo e molho especial burger.',           preco:23.90, img:'https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=500&q=80' },
+      { id:8,  cat:'hamburgueres',    nome:'Green Veggie Burger',     desc:'Blend artesanal de grão-de-bico com especiarias, queijo prato, alface e tomate fresco.',        preco:31.90, img:'https://images.unsplash.com/photo-1525059696034-4967a8e1dca2?auto=format&fit=crop&w=500&q=80' },
+      { id:4,  cat:'bebidas',         nome:'Milkshake Belga 500ml',   desc:'Gelato artesanal de chocolate belga, calda trufada e raspas de chocolate puro.',                preco:14.90, img:'https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=500&q=80' },
+      { id:5,  cat:'bebidas',         nome:'Refrigerante em Lata',    desc:'Lata 350ml (Coca-Cola, Guaraná Antárctica ou Sprite) trincando de gelada.',                     preco:5.90,  img:'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=500&q=80' },
+      { id:9,  cat:'bebidas',         nome:'Soda Italiana de Frutas', desc:'Água gaseificada e xarope artesanal de morango. Ultra refrescante.',                             preco:10.90, img:'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=500&q=80' },
+      { id:10, cat:'bebidas',         nome:'Cerveja IPA Artesanal',   desc:'Cerveja artesanal local com notas cítricas intensas e amargor perfeitamente equilibrado.',      preco:16.90, img:'https://images.unsplash.com/photo-1608270586620-248524c67de9?auto=format&fit=crop&w=500&q=80' },
+      { id:6,  cat:'acompanhamentos', nome:'Batata Frita Premium',    desc:'Batatas rústicas cortadas à mão, salpicadas com alecrim fresco e sal de maldon.',              preco:11.90, img:'https://images.unsplash.com/photo-1576107232684-1279f390859f?auto=format&fit=crop&w=500&q=80' },
+      { id:11, cat:'acompanhamentos', nome:'Onion Rings Crocantes',   desc:'Anéis de cebola gigantes empanados no Panko super crocantes. Acompanha molho barbecue.',       preco:13.90, img:'https://guiadacozinha.com.br/wp-content/uploads/2018/05/aneldecebola.webp' }
+    ];
+
+    /* ── Tema config ─────────────────────────────────────── */
+    const THEMES = {
+      default:  { label:'Padrão',   color:'#f59e0b' },
+      fire:     { label:'Chama',    color:'#ef4444' },
+      midnight: { label:'Midnight', color:'#3b82f6' },
+      cyber:    { label:'Cyber',    color:'#00d4aa' },
+      gold:     { label:'Gold',     color:'#d4a017' },
+      carbon:   { label:'Carbon',   color:'#94a3b8' },
+      white:    { label:'Claro',    color:'#ea580c' },
+      abyss:    { label:'Abyss',    color:'#ff4500' },
+      dark:     { label:'Dark',     color:'#e5e7eb' },
+    };
+
+    /* ── App State ───────────────────────────────────────── */
+    const S = {
+      cart: [], currentUser: null, isAdmin: false,
+      currentFilter: 'todos', salesTotal: 15430.00,
+      charts: { vendas: null, produtos: null }
+    };
+
+    /* ── Window API ──────────────────────────────────────── */
+    window.toggleDD = (id, event) => {
+      event.stopPropagation();
+      document.getElementById(id).classList.toggle('hidden');
+    };
+
+    /* Chaves que contêm HTML interno e precisam de innerHTML */
+    const HTML_KEYS = new Set(['heroTitle']);
+
+    window.changeLang = (lang) => {
+      localStorage.setItem('app_lang', lang);
+      const labels = { pt:'PT-BR', en:'EN-US', es:'ES-ES' };
+      document.getElementById('currentLangLabel').textContent = labels[lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (!T[lang]?.[k]) return;
+        if (HTML_KEYS.has(k)) {
+          /* Preserva o <span class="hero-accent"> substituindo apenas o texto */
+          const accent = el.querySelector('.hero-accent');
+          if (accent) {
+            const parts = T[lang][k].split(accent.textContent);
+            el.childNodes.forEach(n => { if (n.nodeType === Node.TEXT_NODE) n.remove?.() || n.parentNode?.removeChild(n); });
+            el.insertBefore(document.createTextNode(parts[0] ?? ''), accent);
+            accent.after(document.createTextNode(parts[1] ?? ''));
+          } else {
+            el.textContent = T[lang][k];
+          }
+        } else {
+          el.textContent = T[lang][k];
+        }
+      });
+      document.getElementById('langDD').classList.add('hidden');
+    };
+
+    window.changeTheme = (theme) => {
+      localStorage.setItem('app_theme', theme);
+      document.body.removeAttribute('data-theme');
+      if (theme !== 'default') document.body.setAttribute('data-theme', theme);
+
+      const t = THEMES[theme] || THEMES.default;
+      document.getElementById('currentThemeLabel').textContent = t.label;
+      document.getElementById('metaThemeColor').setAttribute('content', t.color);
+      document.getElementById('themeDD').classList.add('hidden');
+
+      // Re-render charts if dashboard is currently visible
+      if (S.isAdmin && !document.getElementById('dashboardSection').classList.contains('hidden')) {
+        setTimeout(initCharts, 80);
+      }
+    };
+
+    /* ── Init ────────────────────────────────────────────── */
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedSales = localStorage.getItem('cb_sales_total');
+      S.salesTotal = savedSales ? parseFloat(savedSales) : 15430;
+      if (!savedSales) localStorage.setItem('cb_sales_total', String(S.salesTotal));
+
+      const savedCart = localStorage.getItem('cb_user_cart');
+      try { if (savedCart) S.cart = JSON.parse(savedCart); }
+      catch { S.cart = []; localStorage.removeItem('cb_user_cart'); }
+
+      window.changeLang(localStorage.getItem('app_lang')   || 'pt');
+      window.changeTheme(localStorage.getItem('app_theme') || 'default');
+
+      bindEvents();
+      renderMenu();
+      updateCart();
+      handleRouting();
+      window.addEventListener('hashchange', handleRouting);
+      lucide.createIcons();
+    });
+
+    /* ── Events ──────────────────────────────────────────── */
+    function bindEvents() {
+      document.getElementById('mobileMenuBtn').addEventListener('click', toggleMobile);
+      document.getElementById('loginBtn').addEventListener('click', openLogin);
+      document.getElementById('mobileLoginBtn').addEventListener('click', openLogin);
+      document.getElementById('closeLoginModalBtn').addEventListener('click', closeLogin);
+      document.getElementById('authSubmitBtn').addEventListener('click', doAuth);
+      document.getElementById('searchInput').addEventListener('input', filterMenu);
+      document.getElementById('cartButton').addEventListener('click', toggleCart);
+      document.getElementById('closeCartPanelBtn').addEventListener('click', toggleCart);
+      document.getElementById('checkoutBtn').addEventListener('click', checkout);
+      document.getElementById('backdropOverlay').addEventListener('click', closeAll);
+
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', e => {
+          document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+          e.currentTarget.classList.add('active');
+          S.currentFilter = e.currentTarget.getAttribute('data-filter');
+          filterMenu();
+        });
+      });
+
+      window.addEventListener('click', e => {
+        if (!document.getElementById('langDDContainer').contains(e.target))
+          document.getElementById('langDD').classList.add('hidden');
+        if (!document.getElementById('themeDDContainer').contains(e.target))
+          document.getElementById('themeDD').classList.add('hidden');
+      });
+    }
+
+    /* ── Routing ─────────────────────────────────────────── */
+    function handleRouting() {
+      const hash = window.location.hash || '#home';
+      const id   = hash.replace('#', '');
+      if (id === 'dashboard' && !S.isAdmin) {
+        showToast('Acesso negado. Autenticação corporativa requerida.', 'error');
+        window.location.hash = '#home';
+        return;
+      }
+      switchSection(id);
+    }
+
+    function switchSection(id) {
+      const map = {
+        home:'homeContainer', menu:'menuSection', sobre:'sobreSection',
+        contato:'contatoSection', dashboard:'dashboardSection'
+      };
+      Object.values(map).forEach(s => document.getElementById(s)?.classList.add('hidden'));
+      document.getElementById(map[id] || map.home)?.classList.remove('hidden');
+      document.getElementById('mobileMenu').classList.add('hidden');
+      document.getElementById('mobileMenuBtn').setAttribute('aria-expanded', 'false');
+      if (id === 'dashboard' && S.isAdmin) setTimeout(initCharts, 60);
+    }
+
+    function toggleMobile() {
+      const m = document.getElementById('mobileMenu');
+      const b = document.getElementById('mobileMenuBtn');
+      b.setAttribute('aria-expanded', String(!m.classList.toggle('hidden')));
+    }
+
+    /* ── Menu render ─────────────────────────────────────── */
+    function renderMenu() {
+      const grid = document.getElementById('menuGrid');
+      grid.innerHTML = '';
+      MENU.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 't-card rounded-2xl shadow-md overflow-hidden transition-all hover:-translate-y-1 flex flex-col';
+        card.dataset.cat  = item.cat;
+        card.dataset.name = item.nome.toLowerCase();
+        card.dataset.desc = item.desc.toLowerCase();
+
+        const img = document.createElement('img');
+        img.className = 'w-full h-44 object-cover';
+        img.src = item.img; img.alt = item.nome;
+        img.loading = 'lazy'; img.width = 280; img.height = 176;
+        img.style.borderBottom = '1px solid var(--surface-border)';
+
+        const info = document.createElement('div');
+        info.className = 'p-4 space-y-1 flex-1';
+
+        const title = document.createElement('h3');
+        title.className = 'font-extrabold text-base leading-tight';
+        title.textContent = item.nome;
+
+        const desc = document.createElement('p');
+        desc.className = 't-muted text-xs font-medium leading-relaxed';
+        desc.textContent = item.desc;
+        info.append(title, desc);
+
+        const action = document.createElement('div');
+        action.className = 'px-4 pb-4 pt-3 flex justify-between items-center';
+        action.style.borderTop = '1px solid var(--surface-border)';
+
+        const price = document.createElement('span');
+        price.className = 't-price text-lg';
+        price.textContent = fmt(item.preco);
+
+        const addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.className = 'btn-brand p-2.5 rounded-xl shadow flex items-center justify-center';
+        addBtn.setAttribute('aria-label', `Adicionar ${item.nome}`);
+        addBtn.innerHTML = '<i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>';
+        addBtn.addEventListener('click', () => addToCart(item));
+        action.append(price, addBtn);
+
+        card.append(img, info, action);
+        grid.appendChild(card);
+      });
+      lucide.createIcons();
+    }
+
+    function filterMenu() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      let n = 0;
+      document.querySelectorAll('#menuGrid > div').forEach(c => {
+        const ok = (S.currentFilter === 'todos' || c.dataset.cat === S.currentFilter)
+                && (!q || c.dataset.name.includes(q) || c.dataset.desc.includes(q));
+        c.classList.toggle('hidden', !ok);
+        if (ok) n++;
+      });
+      document.getElementById('emptySearchState').classList.toggle('hidden', n > 0);
+    }
+
+    /* ── Cart ────────────────────────────────────────────── */
+    function addToCart(p) {
+      const e = S.cart.find(i => i.id === p.id);
+      e ? e.qty++ : S.cart.push({ ...p, qty: 1 });
+      updateCart();
+      showToast(`${p.nome} adicionado!`, 'success');
+    }
+
+    function adjustQty(id, d) {
+      const item = S.cart.find(i => i.id === id);
+      if (!item) return;
+      item.qty += d;
+      if (item.qty <= 0) S.cart = S.cart.filter(i => i.id !== id);
+      updateCart();
+    }
+
+    function removeItem(id) {
+      S.cart = S.cart.filter(i => i.id !== id);
+      updateCart();
+    }
+
+    function updateCart() {
+      const box   = document.getElementById('cartItems');
+      const total = document.getElementById('cartTotal');
+      const badge = document.getElementById('cartCount');
+      const count = S.cart.reduce((a, i) => a + i.qty, 0);
+      badge.textContent = count;
+      localStorage.setItem('cb_user_cart', JSON.stringify(S.cart));
+
+      if (!S.cart.length) {
+        box.innerHTML = `<div class="text-center py-12 t-muted text-xs font-medium" style="color:var(--text-muted)">Seu carrinho está vazio.</div>`;
+        total.textContent = fmt(0);
+        return;
+      }
+
+      box.innerHTML = '';
+      let sum = 0;
+      S.cart.forEach(item => {
+        sum += item.preco * item.qty;
+        const row = document.createElement('div');
+        row.className = 'cart-row fade-in';
+        row.innerHTML = `
+          <div class="flex-1 min-w-0">
+            <p class="cart-row-name truncate"></p>
+            <p class="cart-row-price mt-0.5"></p>
+          </div>
+          <div class="cart-qty">
+            <button type="button" class="cqb minus" aria-label="Diminuir">−</button>
+            <span class="cqn qty-n"></span>
+            <button type="button" class="cqb plus"  aria-label="Aumentar">+</button>
+          </div>
+          <button type="button" class="cdl del ml-1" aria-label="Remover">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>`;
+        row.querySelector('.cart-row-name').textContent  = item.nome;
+        row.querySelector('.cart-row-price').textContent = fmt(item.preco * item.qty);
+        row.querySelector('.qty-n').textContent          = item.qty;
+        row.querySelector('.minus').addEventListener('click', () => adjustQty(item.id, -1));
+        row.querySelector('.plus').addEventListener('click',  () => adjustQty(item.id, +1));
+        row.querySelector('.del').addEventListener('click',   () => removeItem(item.id));
+        box.appendChild(row);
+      });
+      total.textContent = fmt(sum);
+      lucide.createIcons();
+    }
+
+    /* ── Panel/Modal helpers ─────────────────────────────── */
+    function toggleCart() {
+      const p = document.getElementById('cartPanel');
+      const b = document.getElementById('backdropOverlay');
+      const open = p.classList.toggle('translate-x-full');
+      b.classList.toggle('hidden', open);
+    }
+
+    function openLogin() {
+      document.getElementById('loginModal').classList.replace('hidden','flex');
+      document.getElementById('backdropOverlay').classList.remove('hidden');
+    }
+
+    function closeLogin() {
+      document.getElementById('loginModal').classList.replace('flex','hidden');
+      if (document.getElementById('cartPanel').classList.contains('translate-x-full'))
+        document.getElementById('backdropOverlay').classList.add('hidden');
+    }
+
+    function closeAll() {
+      document.getElementById('cartPanel').classList.add('translate-x-full');
+      closeLogin();
+    }
+
+    /* ── Auth ────────────────────────────────────────────── */
+    function doAuth() {
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const pass  = document.getElementById('loginPass').value;
+      if (!email) { showToast('Informe seu e-mail corporativo.', 'error'); return; }
+      if (!pass)  { showToast('Informe a senha.', 'error'); return; }
+      S.currentUser = { email };
+      S.isAdmin = email.endsWith('@craftburger.com');
+      if (S.isAdmin) {
+        buildDashboard();
+        injectAdminNav();
+        showToast('Acesso Corporativo Homologado! ✓', 'success');
+      } else {
+        showToast('Autenticado como Cliente.', 'success');
+      }
+      const btn = document.getElementById('loginBtn');
+      btn.classList.add('auth-ok');
+      btn.innerHTML = '<i data-lucide="user-check" class="w-4 h-4"></i><span>Autenticado</span>';
+      lucide.createIcons();
+      closeLogin();
+    }
+
+    /* ── Dashboard ───────────────────────────────────────── */
+    function buildDashboard() {
+      const d = document.getElementById('dashboardSection');
+      d.innerHTML = `
+        <div class="s-border flex flex-col sm:flex-row justify-between items-start sm:items-center border-b pb-4 gap-3">
+          <div>
+            <h2 class="s-title text-3xl font-extrabold tracking-tight">Executive Dashboard Analytics</h2>
+            <p class="s-sub font-medium mt-1">Visão corporativa de faturamento — Atualização Reativa Ativa</p>
+          </div>
+          <div class="dash-kpi rounded-xl px-4 py-2.5 flex-shrink-0">
+            <span class="dash-kpi-lbl text-xs font-bold block uppercase tracking-wider">Faturamento do Dia</span>
+            <span id="dashSalesVal" class="dash-kpi-val text-xl font-black"></span>
+          </div>
+        </div>
+        <div class="grid lg:grid-cols-12 gap-6">
+          <div class="dash-chart lg:col-span-7 rounded-2xl p-5 shadow-xl">
+            <h3 class="dash-chart-lbl text-xs font-bold uppercase tracking-wider mb-4 flex items-center gap-1.5">
+              <i data-lucide="activity" class="w-4 h-4" style="color:var(--brand)"></i>
+              Volumetria Semanal de Vendas
+            </h3>
+            <div id="chartVendas"></div>
+          </div>
+          <div class="dash-chart lg:col-span-5 rounded-2xl p-5 shadow-xl">
+            <h3 class="dash-chart-lbl text-xs font-bold uppercase tracking-wider mb-4 flex items-center gap-1.5">
+              <i data-lucide="pie-chart" class="w-4 h-4" style="color:var(--brand)"></i>
+              Performance por Categoria
+            </h3>
+            <div id="chartProdutos"></div>
+          </div>
+        </div>`;
+      document.getElementById('dashSalesVal').textContent = fmt(S.salesTotal);
+      lucide.createIcons();
+    }
+
+    function injectAdminNav() {
+      if (document.querySelector('.admin-bi-btn')) return;
+      const mkA = (mobile) => {
+        const a = document.createElement('a');
+        a.href = '#dashboard';
+        a.className = mobile
+          ? 'admin-bi-btn mobile-link flex items-center gap-1.5'
+          : 'admin-bi-btn nav-link flex items-center gap-1.5';
+        a.style.color = 'var(--brand)';
+        a.innerHTML  = '<i data-lucide="line-chart" class="w-4 h-4"></i>BI Dashboard';
+        return a;
+      };
+      document.getElementById('adminNavLinks').appendChild(mkA(false));
+      document.getElementById('adminMobileNavLinks').appendChild(mkA(true));
+      lucide.createIcons();
+    }
+
+    function checkout() {
+      if (!S.cart.length) { showToast('Adicione itens antes de finalizar.', 'error'); return; }
+      const orderTotal = S.cart.reduce((a, i) => a + i.preco * i.qty, 0);
+      S.salesTotal += orderTotal;
+      localStorage.setItem('cb_sales_total', String(S.salesTotal));
+      const el = document.getElementById('dashSalesVal');
+      if (el) el.textContent = fmt(S.salesTotal);
+      if (S.charts.vendas) {
+        S.charts.vendas.updateSeries([{
+          name: 'Faturamento',
+          data: [1200,1500,1800,1400,1900,2100, Math.round(S.salesTotal / 6)]
+        }]);
+      }
+      showToast('Pedido registrado com sucesso! 🎉', 'success');
+      S.cart = [];
+      updateCart();
+      closeAll();
+    }
+
+    function initCharts() {
+      if (!S.isAdmin) return;
+      S.charts.vendas?.destroy();
+      S.charts.produtos?.destroy();
+
+      const cs  = getComputedStyle(document.body);
+      const brand  = cs.getPropertyValue('--brand').trim()          || '#f59e0b';
+      const text   = cs.getPropertyValue('--text').trim()           || '#0f172a';
+      const grid   = cs.getPropertyValue('--surface-border').trim() || '#e2e8f0';
+      const currentTheme = localStorage.getItem('app_theme') || 'default';
+      const lightThemes  = new Set(['white']);
+      const chartMode    = lightThemes.has(currentTheme) ? 'light' : 'dark';
+
+      S.charts.vendas = new ApexCharts(document.querySelector('#chartVendas'), {
+        series: [{ name:'Faturamento', data:[1200,1500,1800,1400,1900,2100,Math.round(S.salesTotal/6)] }],
+        chart:  { type:'area', height:280, toolbar:{ show:false }, background:'transparent' },
+        stroke: { curve:'smooth', width:3 },
+        colors: [brand],
+        fill:   { type:'gradient', gradient:{ opacityFrom:.4, opacityTo:.04 } },
+        xaxis:  { categories:['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'] },
+        yaxis:  { labels:{ formatter: v => `R$ ${v}` } },
+        grid:   { borderColor: grid, strokeDashArray:4 },
+        theme:  { mode: chartMode }
+        });
+      S.charts.produtos = new ApexCharts(document.querySelector('#chartProdutos'), {
+        series: [45, 25, 30],
+        chart:  { type:'donut', height:280, toolbar:{ show:false }, background:'transparent' },
+        colors: [brand, text, grid],
+        labels: ['Hambúrgueres', 'Bebidas', 'Acompanhamentos'],
+        legend: { position:'bottom', horizontalAlign:'center' },
+        dataLabels: { enabled:false },
+        theme:  { mode: chartMode }
+      });
+      S.charts.vendas.render();
+      S.charts.produtos.render();
+    }
+    /* ── Utils ───────────────────────────────────────────── */
+    function fmt(v) {
+      return v.toLocaleString('pt-BR', { style:'currency', currency:'BRL' });
+    }
+    function showToast(msg, type) {
+      Toastify({
+        text: msg,
+        duration: 3000,
+        close: true,
+        gravity: 'top',
+        position: 'right',
+        stopOnFocus: true,
+        style: {
+          background: type === 'error' ? 'var(--danger)' : 'var(--success)'
+        }
+      }).showToast();
+    }
+  </script>
+</body>
+</html>
